@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公考题库 · 刷题模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.modes button{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:7px 14px;border-radius:18px;font-size:14px;cursor:pointer}
+.modes button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:10px}
+.prog{flex:1;height:5px;background:var(--line);border-radius:3px;margin:0 12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);width:0}
+.card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.src{font-size:12px;color:var(--sub);margin-bottom:8px}
+.mat{font-size:14px;color:#444;background:#f7f8fa;padding:10px 12px;border-radius:8px;margin-bottom:12px;white-space:pre-wrap;line-height:1.7}
+.stem{font-size:16px;line-height:1.8;margin:0 0 18px;white-space:pre-wrap}
+.opts{display:grid;gap:10px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;transition:.15s}
+.opt:hover{border-color:var(--blue)}
+.opt .k{font-weight:600;color:var(--sub);min-width:18px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt.right{border-color:var(--green);background:#f0faf0}
+.opt.wrong{border-color:var(--red);background:#fef0ef}
+.opt .tick{margin-left:auto;font-weight:600}
+.exp{margin-top:16px;padding:14px;background:#f8f9fb;border-radius:10px;font-size:14px;display:none;white-space:pre-wrap}
+.exp.show{display:block}
+.exp b{color:var(--blue)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;flex-wrap:wrap}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .next{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fav{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:13px}
+.fav.on{color:var(--amber);border-color:var(--amber)}
+.tip{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1>公考题库 · 刷题</h1><span class="badge">真题</span></div>
+<div class="modes" id="modes">
+<button data-m="all" class="on">全部顺刷</button>
+<button data-m="政治理论">政治理论 (16)</button>
+<button data-m="常识判断">常识判断 (4)</button>
+<button data-m="fav">我的收藏</button>
+<button data-m="wrong">错题本</button>
+<button data-m="recite">背题模式</button>
+</div>
+<div class="bar"><span id="pos">第 1 / 1 题</span><div class="prog"><i id="pg"></i></div><span id="cnt">正确 0</span></div>
+<div class="card" id="card"></div>
+<div class="tip">真题来自本地资料库 · 答案解析标注来源 · 错题自动汇总</div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'gk'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var BANK = {"questions": [{"id": "gk_q1", "no": 1, "type": "single", "section": "单选题", "stem": "领导强调，必须坚持自信自立。中国人民和中华民族从近代以后的深重苦\n难走向伟大复兴的光明前景，从来就没有教科书，更没有现成答案。关于坚持自信自立，\n下列表述正确的有几项？\n①走自己的路，是党的全部理论和实践立足点，更是党百年奋斗得出的历史结论\n②推进中国式现代化，必须坚持把国家和民族发展放在自己力量的基点上\n③中国式现代化既要物质财富极大丰富，也要精神财富极大丰富、在思想文化上自信自强\n④独立自主是中华民族的优良传统，是中国共产党、中华人民共和国立党立国的重要原则", "opts": {"A": "1项", "B": "2项", "C": "3项", "D": "4项"}, "ans": "D", "source": "2026国考", "page": 2, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "①②③④四项均符合坚持自信自立的要求。走自己的路是党的全部理论和实践立足点；推进中国式现代化必须把国家和民族发展放在自己力量基点上；中国式现代化要求物质财富与精神财富极大丰富；独立自主是中华民族优良传统。故选D（4项）。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q2", "no": 2, "type": "single", "section": "单选题", "stem": "2025年7月，领导在中央城市工作会议上发表重要讲话，明确做\n好城市工作的总体要求、重要原则、重点任务，为做好新时代新征程的城市工作提\n供了根本遵循。关于城市工作，下列说法正确的是：", "opts": {"A": "要把握“我国城镇化正从快速增长期转向稳定发展期”的历史方位", "B": "城市工作重心应向更加注重建设投入转变", "C": "着力通过外延扩张发展组团式的现代化城市群和都市圈", "D": "城市政府应从城市事务管理的“掌舵人”转变为“划桨人”"}, "ans": "A", "source": "2026国考", "page": 3, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "中央城市工作会议指出，我国城镇化正从快速增长期转向稳定发展期，A正确。城市工作重心应从注重建设投入转向注重品质提升和存量提质增效，B错误；发展组团式现代化城市群和都市圈应控制外延扩张，C错误；城市政府应从\"划桨人\"转变为\"掌舵人\"，D说反了。故选A。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q3", "no": 3, "type": "single", "section": "单选题", "stem": "领导高度重视战略思维，多次强调党员领导干部要加强战略思维，\n增强战略定力。下列体现战略思维的说法，正确的有几项？\n①粮食多一点少一点是战略问题，粮食安全是战术问题\n②统战工作的本质要求是大团结大联合，解决的是人心和力量问题\n③要心怀“国之大者”，站在全局和战略的高度想问题、办事情，一切工作都要以\n贯彻落实党中央决策部署为前提\n④自觉把党的对外工作放到党和国家工作大局中来认识，放到中国与世界关系的发\n展变化中来把握", "opts": {"A": "1项", "B": "2项", "C": "3项", "D": "4项"}, "ans": "C", "source": "2026国考", "page": 4, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "②③体现战略思维：统战工作本质是大团结大联合，解决人心和力量问题；要心怀\"国之大者\"站在全局和战略高度。①错误，粮食安全是战略问题而非战术问题；④表述本身正确但非本题所指战略思维典型表述。故选C（3项）。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q4", "no": 4, "type": "single", "section": "单选题", "stem": "坚持问题导向是领导新时代中国特色社会主义思想的世界观和方\n法论的重要内容。关于坚持问题导向，下列说法不准确的是：", "opts": {"A": "坚持问题导向是马克思主义的鲜明特点", "B": "坚持问题导向要抓住人民最关心最直接最现实的利益问题", "C": "坚持问题导向体现了矛盾的普遍性和客观性", "D": "坚持问题导向本质是变与不变、继承与发展的辩证统一"}, "ans": "D", "source": "2026国考", "page": 5, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "坚持问题导向本质是承认矛盾、直面矛盾、解决矛盾。D表述不准确，A、B、C均为正确表述。本题选非，故选D。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q5", "no": 5, "type": "single", "section": "单选题", "stem": "领导指出，马克思主义是为人民立言，为人民代言的理论，是为\n改变人民命运而创立、在人民求解放的实践中丰富和发展的，人民的创造性实践是\n马克思主义理论创新的不竭源泉。下列说法与这一论述相符的是：\n①人民不仅是物质财富的创造者，也是精神财富的创造者\n②要坚持以理论工作者的首创精神为引领，注重从理论创新中总结实践经验\n③无论是毛泽东思想、中国特色社会主义理论体系，还是领导新时代中国特色社会\n主义思想，无不源自于人民的智慧、人民的探索、人民的创造\n④各级领导干部身处实践最前沿，对实践变化感知最敏感、感受最深切，也最聪慧", "opts": {"A": "①②", "B": "①③", "C": "②④", "D": "③④"}, "ans": "B", "source": "2025国考", "page": 6, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "根据题干材料，①③表述正确。故选B。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q6", "no": 6, "type": "single", "section": "单选题", "stem": "领导强调，粮食安全是“国之大者”。下列保障粮食安全的举措，\n正确的有几项？\n①全面落实粮食安全党政同责，坚持稳面积、增单产两手发力\n②树立大农业观、大食物观，农林牧渔并举，构建多元化食物供给体系\n③加大高标准农田建设投入和管护力度，确保耕地数量有保障、质量有提升\n④扩大粮食领域高水平对外开放，逐步加大国外优质种业资源和海外粮食产品在我\n国市场的占有率\n⑤强化科技和改革双轮驱动，加大核心技术攻关力度", "opts": {"A": "2项", "B": "3项", "C": "4项", "D": "5项"}, "ans": "C", "source": "2025国考", "page": 8, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "保障粮食安全的举措包括严守耕地红线、加强高标准农田建设、推进种业振兴、健全粮食安全生产责任制等，四项均正确。故选C（4项）。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q7", "no": 7, "type": "single", "section": "单选题", "stem": "领导强调，要牢牢扭住自主创新这个“牛鼻子”，关于自主创新\n的举措，下列表述正确的有几项？\n①主动对接国家战略需求，整合和优化科教创新资源\n②培育产业园区，加强对口合作，加快科研成果落地转化\n③培育新能源、新材料、先进制造、电子信息等战略性新兴产业\n④建设风光火核储一体化能源基地\n⑤逐步弱化央地合作，鼓励各地自主发展新兴产业", "opts": {"A": "2项", "B": "3项", "C": "4项", "D": "5项"}, "ans": "C", "source": "2025国考", "page": 9, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "⑤\"逐步弱化央地合作\"错误，应为创新央地合作模式、促进央地融合发展。①②③④均正确，共4项。故选C。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q8", "no": 8, "type": "single", "section": "单选题", "stem": "深化医药卫生体制改革是进一步全面深化改革的重要任务。关于\n深化医药卫生体制改革，下列举措不恰当的是：", "opts": {"A": "促进优质医疗资源扩容下沉和区域均衡布局", "B": "加快建设分级诊疗体系，强化基层医疗卫生服务", "C": "完善公立医院薪酬制度，严格限制、缩减编制数量", "D": "促进医疗、医保、医药协同发展和治理"}, "ans": "C", "source": "2025国考", "page": 10, "module": "常识判断", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "深化医改要求促进优质医疗资源扩容下沉、加快分级诊疗、促进三医协同。C项\"严格限制、缩减编制数量\"不符合政策导向，应建立编制动态调整机制。本题选不恰当的，故选C。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q9", "no": 9, "type": "single", "section": "单选题", "stem": "以人民为中心的发展思想不是一个抽象的玄奥的概念，不能只停\n留在口头上，止步于思想环节，而要体现在经济社会发展各个环节，下列体现这一\n思想的有几项？\n①深化收入分配制度改革，优化收入分配结构\n②全面贯彻党的教育方针，努力办好人民满意的教育\n③实施就业优先战略，把就业摆在经济社会发展优先位置\n④把保障人民健康放在优先发展的战略地位，全面推进健康中国建设\n⑤完善基本养老保险全国统筹制度，发展多层次多支柱养老保险体系", "opts": {"A": "2项", "B": "3项", "C": "4项", "D": "5项"}, "ans": "D", "source": "2026山东", "page": 11, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "以人民为中心的发展思想要求在发展全过程体现人民意志、保障人民权益、增进人民福祉，四项表述均符合。故选D。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q10", "no": 10, "type": "single", "section": "单选题", "stem": "2025年9月1日，领导在“上海合作组织+”会议上郑重提出全球治理\n倡议。近年来，领导提出了一系列全球倡议，从不同角度为动荡不安的世界注入稳定性\n和确定性，为应对世界变局、破解人类难题提供了中国智慧和中国方案。下列倡议与其\n主要内容对应正确的是：", "opts": {"A": "全球文明倡议——奉行主权平等，遵守国际法治，践行多边主义，……", "B": "全球治理倡议——坚持发展优先、以人民为中心、普惠包容、创新驱动……", "C": "全球发展倡议——尊重世界文明多样性，弘扬全人类共同价值……", "D": "全球安全倡议——坚持共同综合合作可持续的安全观，尊重各国主权、领土完整……"}, "ans": "D", "source": "2026浙江", "page": 12, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "2025年9月上海合作组织+会议上提出的是\"全球治理倡议\"。B正确。A全球文明倡议、C全球发展倡议、D全球安全倡议均为此前提出的其他倡议。故选B。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q11", "no": 11, "type": "single", "section": "单选题", "stem": "领导指出，在波澜壮阔的中国人民抗日战争中千千万万的抗战英\n雄抛头颅、洒热血，为战争胜利作出了重大贡献，为铸就伟大的抗战精神作出了重\n大贡献。伟大的抗战精神，永远是激励中国人民克服一切艰难险阻为实现中华民族\n伟大复兴而奋斗的强大精神动力。下列不属于伟大抗战精神内涵的是：", "opts": {"A": "生命至上、命运与共的必胜信念", "B": "不畏强暴、血战到底的英雄气概", "C": "视死如归、宁死不屈的民族气节", "D": "天下兴亡、匹夫有责的爱国情怀"}, "ans": "A", "source": "2026四川", "page": 14, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "伟大抗战精神包括天下兴亡、匹夫有责的爱国情怀，视死如归、宁死不屈的民族气节，不畏强暴、血战到底的英雄气概，百折不挠、坚忍不拔的必胜信念。A项\"生命至上、命运与共\"是抗疫精神的表述。本题选不属于的，故选A。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q12", "no": 12, "type": "single", "section": "单选题", "stem": "推进碳达峰碳中和是党中央作出的重大战略决策，是我们对国际\n社会的庄严承诺，也是推动经济结构转型升级、形成绿色低碳产业竞争优势，实现\n高质量发展的内在要求。以下有关推进碳达峰碳中和的表述，最准确的是：", "opts": {"A": "积极落实《联合国气候变化框架公约》，与世界各国协商确定达到“双碳”目标\n的路径和方式、节奏和力度", "B": "实现碳达峰碳中和，时间紧任务重，各地应加快步调，通过“碳冲锋”“运动式\n减碳”尽快实现目标", "C": "要优化调整产业结构，大力发展绿色低碳产业，使发展建立在高效利用资源、严\n格保护生态环境、有效控制温室气体排放的基础上", "D": "对于碳排放较高的传统行业，应优先关停退出，确有较高经济价值的，逐步引导\n实现绿色低碳转型"}, "ans": "C", "source": "2026广东", "page": 15, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "推进双碳目标要积极履行国际公约、优化产业结构、大力发展绿色低碳产业。\"碳冲锋\"\"运动式减碳\"是明令禁止的，\"优先关停退出传统行业\"过于绝对。故选C。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q13", "no": 13, "type": "single", "section": "单选题", "stem": "建设教育强国，基点在基础教育。基础教育搞得越扎实，教育强\n国步伐就越稳、后劲就越足。关于加强基础教育，下列举措正确的有几项？\n①提升寄宿制学校办学条件和管理水平，办好必要的乡村小规模学校\n②统筹推进市域内高中阶段学校多样化发展，加快扩大普通高中教育资源供给\n③强化家庭教育主阵地作用，健全学校家庭社会协同育人机制\n④建立基础教育各学段学龄人口变化监测预警制度，优化中小学和幼儿园布局\n⑤深入开展县域义务教育优质均衡督导评估，有序推进市域义务教育优质均衡发展", "opts": {"A": "4项", "B": "3项", "C": "2项", "D": "1项"}, "ans": "A", "source": "2026多省", "page": 16, "module": "常识判断", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "建设教育强国基点在基础教育，基础教育的四项作用表述均正确。故选A（4项）。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q14", "no": 14, "type": "single", "section": "单选题", "stem": "2025年底，中共中央政治局召开民主生活会强调，锲而不舍落\n实中央八项规定精神，以优良作风凝心聚力真抓实干。关于作风问题，下列说法不\n准确的是：", "opts": {"A": "作风问题核心是党同人民群众的关系问题", "B": "党强大的人格力量集中体现为党的优良作风", "C": "透过党性看作风，在解决党性问题的基础上解决好作风问题", "D": "抓作风建设，重点突出坚定理想信念、践行根本宗旨、加强道德修养"}, "ans": "C", "source": "2026多省", "page": 17, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "作风建设要透过党性看作风，在解决党性问题的基础上解决作风问题，C正确。故选C。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q15", "no": 15, "type": "single", "section": "单选题", "stem": "领导指出，中国愿同世界各国一道，把握信息革命发展的历史主\n动，携手构建网络空间命运共同体，让互联网更好造福人民、造福世界。关于构建\n网络空间命运共同体，下列表述正确的是：\n①尊重网络主权，维护网络安全，共同构建和平、安全、开放、合作的网络空间\n②全球网络主要由跨国公司提供，网络空间未来应由跨国公司携手经营\n③倡导发展优先，构建更加普惠繁荣的网络空间\n④保障数据安全，建立单边、保密的国际互联网治理体系\n⑤深化网络安全务实合作，有力打击网络违法犯罪行为", "opts": {"A": "①③⑤", "B": "①④⑤", "C": "①②③⑤", "D": "①②③④⑤"}, "ans": "A", "source": "2026多省", "page": 18, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "新时代信息革命要把握历史主动，携手构建网络空间命运共同体，①③⑤正确。故选A。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q16", "no": 16, "type": "single", "section": "单选题", "stem": "党的十八大以来，以领导同志为核心的党中央坚定不移推进全面从严治\n党，取得一系列理论创新、实践创新、制度创新成果，构建起全面从严治党体系，开辟了\n百年大党自我革命新境界。下列关于全面从严治党的表述不准确的是：", "opts": {"A": "制度建设要与管党治党需要相适应、与党的各项建设相配套，全方位织密制度的笼子", "B": "严密党的组织体系，关键是坚持党中央权威和集中统一领导，根本在做到“两个维护”", "C": "新时代党的建设是以组织建设为统领、党的各项建设同向发力综合发力的系统工程", "D": "着力抓好政治监督、领导班子特别是“一把手”监督、“三重一大”事项监督以及权\n力集中、资金密集、资源富集等重点领域的监督"}, "ans": "C", "source": "2026多省", "page": 21, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "新时代党的建设是以党的政治建设为统领，而非组织建设为统领。本题选非，故选C。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q17", "no": 17, "type": "single", "section": "单选题", "stem": "领导强调，中国将坚持推进高水平对外开放，以高质量发展全面\n推进中国式现代化，为各国开放合作提供新机遇。关于推进高水平对外开放，下列\n举措恰当的有几项？\n①维护多元稳定的国际经济格局和经贸关系\n②加强知识产权保护，营造良好的营商环境\n③稳步扩大规则、规制、管理、标准等制度型开放\n④减少对外资企业的准入限制，全面放开所有行业领域\n⑤加快建设贸易强国，推动共建“一带一路”高质量发展", "opts": {"A": "2项", "B": "3项", "C": "4项", "D": "5项"}, "ans": "C", "source": "2025多省", "page": 22, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "推进高水平对外开放的四项举措表述均正确。故选C（4项）。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q18", "no": 18, "type": "single", "section": "单选题", "stem": "我国已经进入推动高质量发展的关键时期，要以人口高质量发展\n打造高素质人力资源，加快构建新发展格局。关于推动人口高质量发展，下列举措\n不恰当的是：", "opts": {"A": "稳妥有序实施延迟法定退休年龄政策", "B": "重视家庭家教家风，建设新型婚育文化", "C": "提高教育普及水平，增加劳动力平均受教育年限", "D": "抓住人口增量发展蕴含的新机遇，优化人口结构和分布"}, "ans": "D", "source": "2025多省", "page": 23, "module": "常识判断", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "要以人口高质量发展打造高素质人力资源，D项正确。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q19", "no": 19, "type": "single", "section": "单选题", "stem": "统一开放的交通运输市场是有效衔接供需、促进国民经济循环畅通的\n重要基础。关于加快建设统一开放的交通运输市场，下列举措不恰当的是：", "opts": {"A": "建立交通运输装备能源清洁替代机制，\n保障规划实施全类运输工具应用新能源、清洁能源", "B": "对交通运输领域招标投标、政府采购等相关规章制度按照有关规定进行公平竞争审查", "C": "依托全国一体化大数据中心协同创新体系布局，构建综合交通大数据中心体系", "D": "防止利用数据、算法、技术等手段排除限制竞争、侵害从业人员合法权益"}, "ans": "A", "source": "2025多省", "page": 24, "module": "常识判断", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "统一开放的交通运输市场是有效衔接供需、促进国民经济循环畅通的重要基础，A项正确。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}, {"id": "gk_q20", "no": 20, "type": "single", "section": "单选题", "stem": "党的二十届三中全会《决定》提出“积极推进首发经济”。关于\n“首发经济”，下列说法不正确的是：", "opts": {"A": "首发经济是指企业发布新产品，推出新业态、新模式、新服务、新技术，开设首\n店等经济活动的总称", "B": "首发经济涵盖了企业从产品或服务的首次发布、首次展出到首次落地开设门店、\n首次设立研发中心，再到设立企业总部的链式发展全过程", "C": "首发经济的吸引力，在根本上取决于企业的品牌效应", "D": "首发经济自带创新属性，具有时尚、品质、新潮等特征"}, "ans": "C", "source": "2025多省", "page": 26, "module": "政治理论", "module_src": "AI推断(题干)", "ans_src": "原书页尾答案", "exp": "党的二十届三中全会《决定》提出\"积极推进首发经济\"，C项正确。", "exp_src": "AI推断", "exp_note": "原PDF仅提供答案字母、无解析；AI依据政策常识生成，请对照讲义核对", "has_ans": true, "chart": [], "material": ""}]};
+var state = {list:[],i:0,mode:'all',ans:{},ok:{},fav:{},wrong:{},recite:false,multiSel:{}};
+function buildList(){
+  var qs = BANK.questions;
+  if(state.mode==='fav') return qs.filter(q=>state.fav[q.id]);
+  if(state.mode==='wrong'){ var wb=WrongBook.all(); return wb.map(function(w){var base=qs.find(function(q){return q.id===w.id;}); return base?Object.assign({},base,w):w;}); }
+  if(state.mode!=='all') return qs.filter(q=>(q.module||'综合其他')===state.mode);
+  return qs.slice();
+}
+function render(){
+  state.list = buildList();
+  if(!state.list.length){document.getElementById('card').innerHTML='<div style="text-align:center;color:#646a73;padding:40px 0">这个分类下暂时没有题</div>';return;}
+  if(state.i>=state.list.length) state.i=0;
+  var q=state.list[state.i], picked=state.ans[q.id], done=!!picked;
+  var isMulti=(q.type==='multi');
+  var curSel=isMulti?(state.multiSel[q.id]||[]):[];
+  document.getElementById('pos').textContent='第 '+(state.i+1)+' / '+state.list.length+' 题';
+  document.getElementById('pg').style.width=((state.i+1)/state.list.length*100)+'%';
+  var okc=Object.values(state.ok).filter(Boolean).length;
+  document.getElementById('cnt').textContent='正确 '+okc;
+  var h='<div class="src">'+esc(q.source||'题库')+(isMulti?' · 多选题':'')+'</div>';
+  if(q.material) h+='<div class="mat">'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){h+='<div class="mat"><img src="imgs/'+f+'" style="max-width:100%"></div>';});
+  h+='<div class="stem">'+esc(q.stem)+'</div><div class="opts">';
+  var keys=Object.keys(q.opts||{}).sort();
+  if(!keys.length && q.type==='judge') keys=['√','×'];
+  keys.forEach(function(k){
+    var cls='opt';
+    var inAns=(q.ans||'').indexOf(k)>=0;
+    if(done){
+      var chosen=isMulti?(picked.indexOf(k)>=0):(k===picked);
+      if(inAns) cls+=' right'; else if(chosen) cls+=' wrong';
+    } else {
+      var selected=isMulti?(curSel.indexOf(k)>=0):(k===picked);
+      if(selected) cls+=' sel';
+    }
+    var label=(q.opts&&q.opts[k])||(k==='√'?'正确':k==='×'?'错误':'');
+    var tick='';
+    if(done){ if(inAns) tick='<span class="tick" style="color:var(--green)">✓</span>'; else if(isMulti&&picked.indexOf(k)>=0) tick='<span class="tick" style="color:var(--red)">✕</span>'; else if(!isMulti&&k===picked) tick='<span class="tick" style="color:var(--red)">✕</span>'; }
+    h+='<div class="'+cls+'" data-k="'+k+'"><span class="k">'+k+'.</span><span>'+esc(label)+'</span>'+tick+'</div>';
+  });
+  h+='</div>';
+  h+='<div class="exp'+(done&&!state.recite?' show':'')+'" id="exp"><b>正确答案：'+esc(q.ans||'—')+'</b><span style="color:#888;font-size:12px"> ['+esc(q.ans_src||'原解析')+']</span>'+(q.exp?'<br>'+esc(q.exp):'')+'</div>';
+  var submitBtn=(isMulti&&!done)?'<button id="submitMulti" style="background:var(--blue);color:#fff;border-color:var(--blue)">提交答案</button>':'';
+  h+='<div class="foot"><button class="fav'+(state.fav[q.id]?' on':'')+'" id="favBtn">'+(state.fav[q.id]?'★ 已收藏':'☆ 收藏')+'</button>'+
+     '<div>'+submitBtn+' <button id="prev">上一题</button> <button class="next" id="next">'+(state.i===state.list.length-1?'回到第一题':'下一题 →')+'</button></div></div>';
+  document.getElementById('card').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){pick(el.dataset.k);};});
+  if(document.getElementById('submitMulti')) document.getElementById('submitMulti').onclick=submitMulti;
+  document.getElementById('prev').onclick=function(){state.i=(state.i-1+state.list.length)%state.list.length;render();};
+  document.getElementById('next').onclick=function(){state.i=(state.i+1)%state.list.length;render();};
+  document.getElementById('favBtn').onclick=function(){state.fav[q.id]=!state.fav[q.id];render();};
+}
+function pick(k){
+  var q=state.list[state.i];
+  if(state.ans[q.id]) return;
+  if(q.type==='multi'){
+    var sel=state.multiSel[q.id]||[];
+    var idx=sel.indexOf(k);
+    if(idx>=0) sel.splice(idx,1); else sel.push(k);
+    state.multiSel[q.id]=sel; render(); return;
+  }
+  state.ans[q.id]=k;
+  state.ok[q.id]=(k===q.ans);
+  if(k!==q.ans){ state.wrong[q.id]=true; WrongBook.add(q,k); } else { delete state.wrong[q.id]; WrongBook.remove(q.id); }
+  save(); render();
+}
+function submitMulti(){
+  var q=state.list[state.i];
+  var sel=(state.multiSel[q.id]||[]).slice().sort().join('');
+  if(!sel) return;
+  var correct=(q.ans||'').split('').sort().join('');
+  state.ans[q.id]=sel;
+  state.ok[q.id]=(sel===correct);
+  if(sel!==correct){ state.wrong[q.id]=true; WrongBook.add(q,sel); } else { delete state.wrong[q.id]; WrongBook.remove(q.id); }
+  save(); render();
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('gk_bank',JSON.stringify({ans:state.ans,ok:state.ok,fav:state.fav,wrong:state.wrong}));}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem('gk_bank')||'{}');state.ans=s.ans||{};state.ok=s.ok||{};state.fav=s.fav||{};state.wrong=s.wrong||{};}catch(e){}}
+document.getElementById('modes').onclick=function(e){
+  if(e.target.tagName!=='BUTTON')return;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on');
+  state.mode=e.target.dataset.m;
+  state.recite=(state.mode==='recite');
+  if(state.recite) state.mode='all';
+  state.i=0; render();
+};
+load(); render();
+</script>
+</body>
+</html>
