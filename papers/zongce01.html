@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2020年7月25日全国事业单位联考B类《综合应用能力》真题 · 考试模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.title{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.title h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.timer{font-size:20px;color:var(--blue);font-weight:600}
+.instr{font-size:13px;color:var(--sub);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jump button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-size:13px}
+.jump button.done{background:#e8f1ff;border-color:var(--blue);color:var(--blue)}
+.jump button.cur{border:2px solid var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.mat{background:#f8f9fb;border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#333}
+.mat img{max-width:100%;height:auto;display:block;margin:6px 0;border-radius:4px}
+.stem{font-size:16px;line-height:1.8;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:9px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt .k{font-weight:600;color:var(--sub);min-width:20px}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .submit{background:var(--red);color:#fff;border-color:var(--red)}
+.res{background:var(--card);border-radius:12px;padding:24px;display:none}
+.res.show{display:block}
+.score{text-align:center;padding:16px 0}
+.score .n{font-size:48px;font-weight:600;color:var(--blue)}
+.score .l{color:var(--sub);font-size:14px}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--line)}
+.ri .q{font-size:14px;margin-bottom:6px}
+.ri .a{font-size:13px}
+.ok{color:var(--green)}.no{color:var(--red)}
+.qscore{font-size:13px;color:var(--amber);background:#fff8e8;padding:8px 12px;border-radius:6px;margin-bottom:14px}
+.write label{font-size:14px;font-weight:600;color:var(--sub)}
+.write textarea{width:100%;min-height:150px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;font:15px/1.7 inherit;resize:vertical}
+.refbtn{background:var(--blue);color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.refbox{background:#f8f9fb;border-radius:8px;padding:16px;margin-top:10px}
+.reftitle{font-weight:600;font-size:14px;color:var(--sub);margin-bottom:6px}
+.reftext{font-size:14px;line-height:1.9;white-space:pre-wrap}
+.tag{font-size:11px;color:#fff;background:var(--amber);padding:2px 6px;border-radius:6px;font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1><a href="../index.html" style="color:inherit;text-decoration:none">事业编题库</a> · 考试模式</h1><span class="badge">综测</span></div>
+<div class="title">
+  <h2 id="ptitle"></h2>
+  <div class="meta"><span>共 <b id="total"></b> 题</span><span>剩余时间 <span class="timer" id="timer">90:00</span></span><span id="answered">已答 0</span></div>
+  <div class="instr">判断题选 √ / ×，单选选 A–D，简析与案例为多选。计时结束后自动交卷；也可随时点「交卷」。</div>
+</div>
+<div class="jump" id="jump"></div>
+<div class="card" id="card"></div>
+<div class="res" id="res"></div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'sy'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var PAPER = {"mode": "exam", "paper": "2020年7月25日全国事业单位联考B类《综合应用能力》真题", "source": "2020.7.25全国事业单位联考B类《综合应用能力》（四川网友回忆版）", "subject": "综合能力测试", "duration": 150, "total_score": 150, "questions": [{"id": "sy_zc2020b-1", "type": "subjective", "section": "概念分析题", "score": 18, "stem": "分析材料中的观点、表述等，按要求回答问题。\n\n【作答要求缺失】原题本此处具体设问未随题本留存，参考解析要点：请分析材料中关于数字货币的信用货币属性、匿名性特征等相关表述。（详见参考答案）", "material": "材料1\n数字货币包括私人数字货币和法定数字货币。私人数字货币是基于P2P分布技术在互联网发行和交易的电子货币；法定数字货币的发行机制和运作机理，目前尚在研究设计中。从货币角度看，数字货币仍具备信用货币属性，是一种基于大众对算法技术的信任和社区广泛接受而人造的信用货币。法定数字货币具备信用货币的特征和功能。私人数字货币没有政府信用作为强制要求，从目前的发展阶段来看，更类似于黄金等商品货币，在不同国家的监管和法律框架下，具备不同的货币功能。从技术角度看，数字货币是一个由数据码和标识码组成的网络数据包和一套基于分布式账本的互联网支付系统。数据码即需要传送的内容，标识码指明了该数据包从哪里来，要到哪里去等属性。\n\n材料2\n数字货币运行、发行依赖信息技术、密码算法、网络协议等来实现，理论上确保了任何个人、机构、政府等都不可能操控数字货币总量或制造人为通货膨胀。数字货币通过电子渠道转账，支付不受时空限制，可以实现境内外资金的快速转移。数字货币不同于传统电子交易的替代支付方式，通过特殊技术处理，用户在购买数字货币时即可实现匿名，交易过程中用户身份信息不易被外人辨识。由于数字货币具有匿名性，可能会滋生金融犯罪行为，政府相关部门对数字货币的监管与规范是非常必要的。\n\n", "ans": "数字货币的本质属性可从三方面概括：\n1. 信用货币属性：从货币角度看，数字货币仍具备信用货币属性，是一种基于大众对算法技术的信任和社区广泛接受而人造的信用货币；法定数字货币具备信用货币的特征和功能。\n2. 商品货币属性（私人数字货币）：私人数字货币没有政府信用作为强制要求，从发展阶段看更类似黄金等商品货币，在不同国家监管和法律框架下具备不同货币功能。\n3. 技术属性：是一个由数据码和标识码组成的网络数据包，以及一套基于分布式账本的互联网支付系统。", "ans_src": "AI推断", "ans_note": "原解析此处参考答案为空，AI依据题本材料1原文归纳生成", "exp": "概念分析题考查从给定材料中提炼、归纳核心概念的能力。作答要点：①紧扣材料原文，不外加知识；②分条列出，层次清晰；③抓住\"信用货币属性—商品货币属性—技术属性\"三个维度。", "exp_src": "AI推断", "module": "综合能力测试", "source": "2020.7.25全国事业单位联考B类《综合应用能力》（四川网友回忆版）", "chart": []}, {"id": "sy_zc2020b-2", "type": "subjective", "section": "校阅改错题", "score": 32, "stem": "下列材料在行文逻辑、文字运用等方面存在一些错误或不当之处，如语句顺序不当、语法错误、用词不当、错别字等，指出其中的8处并予以改正。", "material": "①坚定文化自信，必须大力宣扬中华优秀传统。②对待传统文化有两种正确的看法：一种是文化虚无主义，把传统文化说得一团漆黑，应该彻底抛弃；一种是文化保守主义，固部自封、死守旧有文化传统。③20世纪90年代初，国内开始有复兴儒学之说，有人企图用儒学取代马克思主义，或者是将马克思主义儒学化，苏联解体、东欧剧变，国际共运跌入低潮，这就走向了极端，走向了复古主义，这种开历史倒车的看法无疑是不可取的。④要实现传统文化的创造性转化、创新性发展，还能够吸收借鉴其他文明的精华。⑤每一个国家和民族的文明都扎根于本国本民族的土壤之中，都有自己的本色、长处、优点。⑥不要看到别人的文明与自己的文明有不同，就感到不顺眼，就要千方百计去改造、去同化，甚至企图以自己的文明取而带之。⑦我们应该维持文明的多样性，理性处理本国文明与其他文明的差异，不搞自我封闭，更不搞唯我独尊。⑧同时还应坚持从本国本民族实际出发，坚持取长补短、择善而从，讲求兼收并蓄，同时兼收并蓄不是囫囵吞枣、生搬硬套，而是要去粗取精、去伪存真。⑨不同文明之间不应该相互隔膜、相互排斥、相互取代，而应相互交流、相互学习、相互借鉴，这样世界文明之园才能万紫千红、生机昂然。⑩坚定中国特色社会主义的道路自信、理论自信、制度自信、文化自信，就要努力实现传统文化的创造性转化、创新性发展，充分发挥中华优秀传统文化的巨大作用。⑪具有悠久历史的中华优秀传统文化是一笔巨大的精神财富，是中华民族自立于世界民族之林的力量支持。\n", "ans": "1.①句用词不当，应将\"宣扬\"改为\"弘扬\"。\n2.②句逻辑错误，应将\"正确\"改成\"错误\"。\n3.②句错别字，应将\"固部自封\"改为\"固步自封\"。\n4.③句用词不当，应将\"看法\"改为\"做法\"。\n5.③句语序不当，应将\"苏联解体、东欧剧变，国际共运跌入低潮\"放在\"20世纪90年代初\"之后。\n6.④句用词不当，应将\"能够\"改为\"必须\"。\n7.⑥句错别字，应将\"取而带之\"改为\"取而代之\"。\n8.⑦句用词不当，应将\"维持\"改为\"维护\"。\n9.⑧句用词不当，应将第二个\"同时\"改为\"但是\"。\n10.⑨句错别字，应将\"生机昂然\"改为\"生机盎然\"。\n11.⑧和⑨句语序不当，应将⑧句放在⑨句后面。\n12.⑪句用词不当，应将\"支持\"改为\"支撑\"。\n13.⑩和⑪句语序不当，应将⑩句和⑪句互换位置。", "ans_src": "原解析", "ans_note": "来源：2020联考B类综合应用能力解析PDF，第1-2页", "exp": "校阅改错考查病句辨析与文字修改能力，常见错误类型：用词不当、错别字、逻辑矛盾、语序不当、标点错误。作答格式：\"序号+错误类型+修改方法\"，指出8处即可得满分，多答不扣分（以准确为准）。", "exp_src": "AI推断", "module": "综合能力测试", "source": "2020.7.25全国事业单位联考B类《综合应用能力》（四川网友回忆版）", "chart": []}, {"id": "sy_zc2020b-3", "type": "subjective", "section": "论证评价题", "score": 40, "stem": "阅读给定材料4，按要求回答问题。\n\n【作答要求缺失】原题本此处具体设问未随题本留存，参考解析要点：请指出材料4中存在的论证错误（如论据与结论不相干、以偏概全、强加因果等）并说明理由。", "material": "针灸铜人始创于宋天圣四年（公元1026年），是针灸教学的教具。由于针灸是每一个学习中医的人的必备技能，因而它可以帮助针灸学习者准确找到穴位。针灸铜人及释解图经是中国首次由政府颁布的针灸标准。\n蕴含着中国传统智慧的针灸，被视为中医药走向国际的名片。然而，\"走出去\"容易，\"融进去\"却很难。①从尼克松访华引发美国人开始关注中医针灸，到中医针灸被列为联合国教科文组织\"非物质文化遗产\"，这些都说明，外国人已经普遍接受并欢迎中医针灸。不过，即便如此，一路走来，质疑之声如影随形。某百科网站还在英文页面上称针灸属于\"伪科学\"。\n②疗效最有说服力，目前没有证据证明针灸是无效的，因此针灸的有效性不容否认。放眼全球，103个世界卫生组织会员国认可使用针灸，澳大利亚、匈牙利等29个国家和地区为针灸制定了法律法规，新西兰、瑞士等18个国家和地区甚至将针灸纳入医疗保险体系。中国针灸风靡全球，这是针灸具有疗效最有力的佐证。\n针灸是祖先留给我们的宝贵财富。因为西医传入中国晚于针灸的诞生，因此针灸比西医对中国医学的贡献更大。\n进入21世纪，以征服心脑血管疾病等慢性病为目标的\"第二次卫生革命\"受阻，医疗费用恶性膨胀，加重了医保负担，促使世人对现代医学模式进行反思。以针灸为代表的中医药，以一根针、一把草示人，以简、便、验、廉著称，解决了不少西医无法解决的医学难题。当前，抗生素耐药性严重威胁公共健康，中医药却可以防止抗生素耐药性在更大范围出现，因此以针灸为代表的中医药在促进公共健康、经济增长和全球经济稳定方面有巨大作用。\n③更为关键的是，世界医学正在从\"以疾病为中心\"向\"以健康为中心\"转变，这说明中医药走向世界已跨越了理念上的障碍。\n", "ans": "材料4存在的主要论证错误：\n1. 强加因果/以偏概全：\"因为西医传入中国晚于针灸的诞生，因此针灸比西医对中国医学的贡献更大\"——传入时间先后与贡献大小无必然因果关系，属于强加因果。\n2. 论据不充分：\"目前没有证据证明针灸是无效的，因此针灸的有效性不容否认\"——\"未证明无效\"不等于\"已证明有效\"，属于诉诸无知的论证谬误。\n3. 类比不当：以\"103个世卫组织会员国认可、29个国家和地区立法、18个纳入医保\"作为针灸有效的证据，属于诉诸权威/多数，人数多少不能直接证明疗效。\n4. 预期理由：\"中医药却可以防止抗生素耐药性在更大范围出现\"缺乏充分论据支撑，属于结论先行。", "ans_src": "AI推断", "ans_note": "原解析此处参考答案为空，AI依据材料4原文及常见论证错误类型生成", "exp": "论证评价题考查识别论证谬误的能力。常见错误类型：以偏概全、强加因果、类比不当、诉诸无知、诉诸权威、预期理由、论据与结论不相干。作答格式：\"指出错误+说明理由\"，需紧扣材料原文。", "exp_src": "AI推断", "module": "综合能力测试", "source": "2020.7.25全国事业单位联考B类《综合应用能力》（四川网友回忆版）", "chart": []}, {"id": "sy_zc2020b-4", "type": "subjective", "section": "写作题", "score": 60, "stem": "请参考背景材料，联系实际，以\"真正的富足\"为话题，自拟题目，写一篇议论文。\n要求：1.观点明确，内容充实，结构严谨，语言流畅；2.总字数800-1000字。", "material": "1.福建沿海地区曾居住着这样一群人——他们世代连家带眷挤在一条船上生活，\"上无片瓦，下无寸土\"，他们就是连家船民。为了让连家船民\"搬上来、住下来、富起来\"，当地政府先后实施了两轮上岸定居工程，连家船民通过近海、滩涂养殖等产业有了稳定可靠的收入，昔日的连家船已成为一道旧日图景。\n2.一位教授最近参加了朋友组织的高端学术沙龙，原以为大家会讨论一些历史、文化话题。然而在整个聚会中，人们谈论的只是车子、房子、股票行情等。教授对此十分感叹，便问朋友：\"这些人的经济条件已经相当不错了，为什么还这么热衷于讨论财富？\"朋友一时语塞，只说：\"现在不都是谈这些么？\"\n3.在第四季《中国诗词大会》里，节目组从30万报名选手中精挑细选了140人组成了百人团和预备团。入选预备团的余先生是一名起早贪黑的出租车司机，堵车、等红灯都是他的学习积累时间。出车时，他有时会让乘客对诗词，对上三首打折，对上五首免单。这样做虽然在收入上会受到影响，但他却总是乐呵呵地说：\"我赚了。\"\n4.小雪幼年遭遇车祸后，个子就停留在1.4米，并且不能奔跑、下蹲。但她乐观、爱笑、人缘好，是老师和同学眼中的天使宝宝。她喜欢画画，住院治疗时，每天靠临摹画册来打发时光，后来就一直坚持了下来。大三那年，她加入了影视动画学院的一个实践项目多、淘汰率高的互动媒体实验班，每天早上八点二十打卡，晚上十点半下课，过得充实而愉快。她的理想是做一名自由设计师，画自己想画的画。", "ans": "满足精神需要  追寻富足人生\n\n古语有云：仓廪实而知礼节，衣食足而知荣辱。我们在满足了基本的物质需要后，更要懂得礼节，有精神追求。德国哲学家黑格尔也曾说过：\"理想的人物不仅要在物质需要的满足上，还要在精神旨趣的满足上得到表现。\"因此，真正的富足，除了要满足基本的物质需要，更重要的是应该追求精神层面，要懂得知足常乐，才不会崇尚虚华。\n\n追寻富足人生，在物质上要能够满足基本的生活需求。随着社会的进步，科技的发展，社会的物质积累也越来越丰富。而社会发展的主要目的，就是为了让每个人都能生活的越来越好，满足基本的生活需求。从民主革命时期的土地改革，到建国后的改革开放，再到今天的精准扶贫、脱贫攻坚，国家实施每个重大政策的目的，都是为了能够让人民富起来，让百姓能够安居乐业。因此，我们应该保障每个人生存的权利，保障基本的物质生活需求，让人人都有一个富足人生的基础。\n\n但我们也要看到，很多人迷失在物欲中，过度追求物质，最终坠入欲望的深渊无法自拔。因此，追寻富足人生，更重要的是精神要丰盈，追求精神上的富足。\n\n追求富足人生，要有对文化的向往，这是一种精神上的自我享受。正如沃伦·巴菲特所说：\"我们应该过简单的生活，做精神的富翁\"。纵观古今，有\"采菊东篱下，悠然见南山\"的陶渊明，有因痴迷诗词、让乘客对诗词换取打车费，且成功入选《中国诗词大会》预备团的出租车司机，相比于物质的富足，他们更注重建构自己的精神世界，做到了精神上的真正富足。拥有丰富坚实的文化生活，不依赖于他人，凡事追求独立自主，不把幸福寄托在任何外在事物上，精神上才会愈加富足。\n\n追求富足人生，还要有属于自己的梦想，让梦想成为牵引自己前行的动力。追梦的奋斗者是精神最为富足的人，也是最懂得梦想、最享受梦想的人。\"杂交水稻之父\"袁隆平院士一直以来的梦想就是让杂交水稻覆盖全球。为实现人生理想，多少年来，他坚守在田间地头，专注于水稻培养，解决了中国人的吃饭问题。已有90岁高龄的袁老，只要进入超级稻田里，整个人就兴奋起来，这是梦想的力量，这是对初心的坚守。因为心之所向，所以坚定信仰；因为心中有梦，所以人生富足。\n\n人生于世，到底什么才是真正的富足？诚然，物质的富足不失为一种追求的方向，但精神的富足会让人生更加多彩，追求充盈丰富的内心、拥有催人奋进的梦想，才会成为真正的富有者，真正立于世、乐于世。", "ans_src": "原解析", "ans_note": "来源：2020联考B类综合应用能力解析PDF，第2-3页范文原文", "exp": "【审题】主题\"真正的富足\"，联系实际，自拟题目，议论文，800-1000字。\n【核心观点】真正的富足，除了满足基本物质需要，更重要的是追求精神层面。\n【分论点】1.物质富足是基础——满足基本生活需求（连家船民定居案例）；2.精神富足更重要——知足常乐，不过度追求物欲（教授沙龙案例反面）；3.追求文化向往——精神自我享受（出租车司机余先生、陶渊明案例）；4.拥有梦想——梦想是精神富足的动力（袁隆平案例）。\n【结构】开头点题→分论点论述（理论+事实论据）→结尾回扣主题。", "exp_src": "原解析", "module": "综合能力测试", "source": "2020.7.25全国事业单位联考B类《综合应用能力》（四川网友回忆版）", "chart": []}], "id": "zongce01", "title": "2020年7月25日全国事业单位联考B类《综合应用能力》真题"};
+var state = {i:0, ans:{}, viewed:{}, submitted:false, left:90*60};
+function optsOf(q){
+  var ks=Object.keys(q.opts||{}).sort();
+  if(ks.length) return ks.map(k=>({k:k,v:q.opts[k]}));
+  if(q.type==='judge') return [{k:'√',v:'正确'},{k:'×',v:'错误'}];
+  return []; // 主观题无选项
+}
+function isSubjective(q){ return q.type==='subjective' || (!q.opts || Object.keys(q.opts).length===0) && q.type!=='judge'; }
+function render(){
+  if(state.submitted){renderResult();return;}
+  var q=PAPER.questions[state.i];
+  var mat='';
+  if(q.material) mat+='<div class="mat"><b>给定资料：</b>'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){mat+='<div class="mat"><img src="../imgs/'+f+'"></div>';});
+  var subj=isSubjective(q);
+  var h=mat+'<div class="stem">'+esc(q.stem)+'</div>';
+  if(subj){
+    // 主观题：自己写答案 → 对照参考答案自评
+    h+='<div class="qscore">本题 '+esc(q.score||'—')+' 分 · 主观题，需自行作答后对照参考答案评分</div>';
+    h+='<div class="write"><label>我的作答：</label><textarea id="myAns" placeholder="在这里写下你的答案，写完点下方“对照参考答案”自评…">'+esc(state.ans[q.id]||'')+'</textarea></div>';
+    h+='<div style="margin:12px 0"><button id="showRef" class="refbtn">对照参考答案与解析</button></div>';
+    h+='<div id="refBox" class="refbox"'+(state.viewed&&state.viewed[q.id]?'':' style="display:none"')+'>'+
+       '<div class="reftitle">参考答案 <span class="tag">['+esc(q.ans_src||'原解析')+']</span></div>'+
+       '<div class="reftext">'+esc(q.ans||'—')+'</div>'+
+       (q.exp?'<div class="reftitle" style="margin-top:12px">解析 <span class="tag">['+esc(q.exp_src||q.ans_src||'原解析')+']</span></div><div class="reftext">'+esc(q.exp)+'</div>':'')+
+       '</div>';
+  } else {
+    h+='<div class="opts">';
+    optsOf(q).forEach(function(o,i){
+      var sel=state.ans[q.id]===o.k;
+      h+='<div class="opt'+(sel?' sel':'')+'" data-k="'+o.k+'"><span class="k">'+String.fromCharCode(65+i)+'.</span><span>'+esc(o.v)+'</span></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="foot"><button id="prev">上一题</button><button id="submit" class="submit">交卷</button>'+
+     (state.i===PAPER.questions.length-1?'<button id="next">完成</button>':'<button id="next">下一题 →</button>')+'</div>';
+  document.getElementById('card').innerHTML=h;
+  if(subj){
+    var ta=document.getElementById('myAns');
+    ta.oninput=function(){state.ans[q.id]=ta.value; save(); renderJump();};
+    document.getElementById('showRef').onclick=function(){
+      if(!state.viewed) state.viewed={};
+      state.viewed[q.id]=true;
+      document.getElementById('refBox').style.display='block';
+      renderJump();
+    };
+  } else {
+    document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){
+      state.ans[q.id]=el.dataset.k; save(); render();
+    };});
+  }
+  document.getElementById('prev').onclick=function(){if(state.i>0){state.i--;render();}};
+  document.getElementById('next').onclick=function(){if(state.i<PAPER.questions.length-1){state.i++;render();}};
+  document.getElementById('submit').onclick=function(){state.submitted=true;render();};
+  renderJump();
+}
+function renderJump(){
+  var h='';
+  PAPER.questions.forEach(function(q,i){
+    var done=state.ans[q.id]||(state.viewed&&state.viewed[q.id]);
+    var cls=(done?' done':'')+(i===state.i?' cur':'');
+    h+='<button class="'+cls+'" data-i="'+i+'">'+(i+1)+'</button>';
+  });
+  var j=document.getElementById('jump'); j.innerHTML=h;
+  j.querySelectorAll('button').forEach(function(b){b.onclick=function(){state.i=+b.dataset.i;render();};});
+  document.getElementById('answered').textContent='已答 '+Object.keys(state.ans).length;
+}
+function renderResult(){
+  var right=0, totalObj=0, rows='';
+  PAPER.questions.forEach(function(q,i){
+    if(isSubjective(q)){
+      // 主观题：自评，不计入客观正确率，不写错题本
+      rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.section||'主观题')+'（'+esc(q.score||'—')+'分）</div>'+
+        '<div class="a">我的作答：'+(state.ans[q.id]?esc(state.ans[q.id].slice(0,200)):'<span style="color:#999">未作答</span>')+'</div>'+
+        '<div class="a" style="margin-top:6px"><b>参考答案</b> <span class="tag">['+esc(q.ans_src||'原解析')+']</span><br>'+esc(q.ans||'—')+'</div>'+
+        (q.exp?'<div class="a" style="margin-top:6px"><b>解析</b> <span class="tag">['+esc(q.exp_src||q.ans_src||'原解析')+']</span><br>'+esc(q.exp)+'</div>':'')+'</div>';
+      return;
+    }
+    totalObj++;
+    var ok=state.ans[q.id]===q.ans;
+    if(state.ans[q.id]){ if(ok) WrongBook.remove(q.id); else WrongBook.add(q, state.ans[q.id]); }
+    if(ok)right++;
+    rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.stem.slice(0,60))+'</div>'+
+      '<div class="a">你的答案：<b class="'+(ok?'ok':'no')+'">'+(state.ans[q.id]||'未答')+'</b>　正确答案：<b>'+esc(q.ans||'—')+'</b>'+
+      (q.exp?'<br>解析：'+esc(q.exp.slice(0,150)):'')+'</div></div>';
+  });
+  document.getElementById('card').style.display='none';
+  var r=document.getElementById('res'); r.className='res show';
+  var scoreLine=totalObj>0
+    ? '<div class="score"><div class="n">'+right+' / '+totalObj+'</div><div class="l">客观题答对 · 正确率 '+Math.round(right/totalObj*100)+'%</div></div>'
+    : '<div class="score"><div class="n">—</div><div class="l">本卷为主观题，请对照参考答案自评</div></div>';
+  r.innerHTML=scoreLine+'<div class="review"><h3>逐题解析</h3>'+rows+'</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('sy_exam_1',JSON.stringify(state.ans));}catch(e){}}
+document.getElementById('ptitle').textContent=PAPER.title;
+document.getElementById('total').textContent=PAPER.questions.length;
+setInterval(function(){
+  if(state.submitted)return;
+  state.left--;
+  var m=Math.floor(state.left/60),s=state.left%60;
+  document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(state.left<=0){state.submitted=true;render();}
+},1000);
+render();
+</script>
+</body>
+</html>

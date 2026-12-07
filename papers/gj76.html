@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017年2月四川省成都市市属事业单位考试《公共基础知识》 · 考试模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.title{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.title h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.timer{font-size:20px;color:var(--blue);font-weight:600}
+.instr{font-size:13px;color:var(--sub);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jump button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-size:13px}
+.jump button.done{background:#e8f1ff;border-color:var(--blue);color:var(--blue)}
+.jump button.cur{border:2px solid var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.mat{background:#f8f9fb;border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#333}
+.mat img{max-width:100%;height:auto;display:block;margin:6px 0;border-radius:4px}
+.stem{font-size:16px;line-height:1.8;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:9px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt .k{font-weight:600;color:var(--sub);min-width:20px}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .submit{background:var(--red);color:#fff;border-color:var(--red)}
+.res{background:var(--card);border-radius:12px;padding:24px;display:none}
+.res.show{display:block}
+.score{text-align:center;padding:16px 0}
+.score .n{font-size:48px;font-weight:600;color:var(--blue)}
+.score .l{color:var(--sub);font-size:14px}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--line)}
+.ri .q{font-size:14px;margin-bottom:6px}
+.ri .a{font-size:13px}
+.ok{color:var(--green)}.no{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1><a href="../index.html" style="color:inherit;text-decoration:none">事业编题库</a> · 考试模式</h1><span class="badge">真题</span></div>
+<div class="title">
+  <h2 id="ptitle"></h2>
+  <div class="meta"><span>共 <b id="total"></b> 题</span><span>剩余时间 <span class="timer" id="timer">90:00</span></span><span id="answered">已答 0</span></div>
+  <div class="instr">判断题选 √ / ×，单选选 A–D，简析与案例为多选。计时结束后自动交卷；也可随时点「交卷」。</div>
+</div>
+<div class="jump" id="jump"></div>
+<div class="card" id="card"></div>
+<div class="res" id="res"></div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'sy'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var PAPER = {"mode": "exam", "paper": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "questions": [{"id": "gj_2017年2月四川省成都_1", "type": "judge", "section": "三、判断题", "no": 1, "stem": "铁路旅客运输合同的基本凭证是车票。", "opts": {}, "ans": "C", "exp": "本题主要考查法律常识。根据《保险法》第42条规定，被保险人死亡后，有下列情形之一\n的，保险金作为被保险人的遗产，由保险人依照《中华人民共和国继承法》的规定履行给付保险金的\n义务：\n（一）没有指定受益人，或者受益人指定不明无法确定的；\n（二）受益人先于被保险人死亡，没有其他受益人的；\n（三）受益人依法丧失受益权或者放弃受益权，没有其他受益人的。\n受益人与被保险人在同一事件中死亡，且不能确定死亡先后顺序的，推定受益人死亡在先。\nC项：正确，本题中，人身保险合同中指定了受益人为甲子，故甲死亡后，保险金不是被保险\n人的遗产，不能按照法定继承来由甲的继承人继承，而由甲子按照保险合同直接取得。\nABD项：错误，本题已明确设定了保险收益人，ABD项错误。\n故正确答案为C。", "module": "法律", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_2", "type": "judge", "section": "三、判断题", "no": 2, "stem": "2016 年底，我国东西向最长的高铁线路沪昆高铁全线通车。", "opts": {}, "ans": "D", "exp": "本题主要考查法律常识。我国国家机关的责任制分为集体负责制和首长负责制。集体负责制\n是指机关的全体人员和领导成员在重大问题的决策或决定上权利平等，全体成员集体讨论，并按照少\n数服从多数的原则作出决定，集体承担责任，如各级人大及其常委会。 首长负责制是指各级政府及其\n部门的首长在民主讨论的基础上，对本行政组织所管辖的重要事务具有最后决策权，并对此全面负\n责。我国各级人民政府以及政府各部门均实行行政首长责任制。\nA项：错误，根据《宪法》第86条第2款规定，国务院实行总理负责制。各部、各委员会实行\n部长、主任负责制。总理负责制就是首长负责制，即国务院实行首长负责制。\nB项：错误，四川省人民政府实行首长负责制。\nC项：错误，北京市公安局实行首长负责制。\nD项：正确，成都市人大常委会实行集体负责制。\n故正确答案为D。", "module": "综合其他", "module_src": "AI推断", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_3", "type": "judge", "section": "三、判断题", "no": 3, "stem": "行政领导的责任与国家公务员的责任是一致的。", "opts": {}, "ans": "D", "exp": "本题主要考查法律常识——行政处罚的设定。\n根据《行政处罚法》第10条第1款规定，行政法规可以设定除限制人身自由以外的行政处罚。暂扣许可\n证、责令停产停业、罚款可以由行政法规设定，因此A项，B项，C项应予排除。\n根据《行政处罚法》第9条规定，法律可以设定各种行政处罚。限制人身自由的行政处罚只能由法律设\n定。\n本题为选非题，故正确答案为D。", "module": "综合其他", "module_src": "AI推断", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_4", "type": "judge", "section": "三、判断题", "no": 4, "stem": "对违法犯罪分子和受刑事处分的人，国家仍然有进行公民道德教育的责任。", "opts": {}, "ans": "A", "exp": "本题主要考查法律常识——行政主体。行政主体，是指享有行政权力，能以自己的名义行使\n行政权，做出影响行政相对人权利义务的行政行为，并能独立承担由此产生的相应法律责任的组织。\n在中国，行政主体包括国家行政机关和法律、法规授权的组织。\n本题中，规划局享有行政权力，以自己的名义行使，作出了责令区财政局在限期内自行拆除\n的行政决定。因此，在本题中的行政法律关系中，规划局为行政主体，财政局为行政相对人，建筑公\n司不是本案行政法律关系的构成要素。\nA项：正确，规划局为行政主体。\nB项：错误，财政局为行政相对人。\nC项：错误，建筑公司不是本案行政法律关系的构成要素，故不是行政主体。\nD项：错误，财政局不是本案的行政主体。\n故正确答案为A。", "module": "法律", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_5", "type": "judge", "section": "三、判断题", "no": 5, "stem": "法人的民事权利能力是指法人通过自己的行为，为自己取得民事权利、设定民事义务的能力。", "opts": {}, "ans": "A", "exp": "本题主要考查党的十八届五中全会的内容——五大发展理念。2015年10月29日，党的十八届\n五中全会审议通过了《中共中央关于制定国民经济和社会发展第十三个五年规划的建议》，该《建\n议》提出了创新、协调、绿色、开放、共享的“五大发展”理念，作为“十三五”规划建议三个最核心的内\n容之一，这是指导“十三五”期间中国发展的新的“思想灵魂”。\nA项：正确，属于党的十八届五中全会提出的“五大发展理念”内容。\nBCD项：错误，不属于“五大发展理念”内容。\n故正确答案为A。", "module": "法律", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_6", "type": "judge", "section": "三、判断题", "no": 6, "stem": "某市公安局请求市财政局增拨办案经费，应该使用请示。", "opts": {}, "ans": "B", "exp": "本题主要考查法律常识——劳动合同的无效。根据《劳动合同法》第26条规定，下列劳动合\n同无效或者部分无效：(一)以欺诈、胁迫的手段或者乘人之危，使对方在违背真实意思的情况下订立或\n者变更劳动合同的；(二)用人单位免除自己的法定责任、排除劳动者权利的；(三)违反法律、行政法规\n强制性规定的。\n对劳动合同的无效或者部分无效有争议的，由劳动争议仲裁机构或者人民法院确认。\nA项：错误，劳动仲裁委员会也可以确认劳动合同无效。\nB项：正确，劳动合同的无效，由人民法院或劳动仲裁委员会确认。\nC项：错误，人民法院会也可以确认劳动合同无效。\nD项：错误，劳动合同双方当事人无权确定劳动合同无效。\n故正确答案为B。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_7", "type": "judge", "section": "三、判断题", "no": 7, "stem": "下级机关回答上级机关的询问函或征求意见函，对细微、细小的事务性问题应使用报告行文。", "opts": {}, "ans": "A", "exp": "本题主要考查经济常识——外部性。需结合具体选项予以分析。\nA项：错误，A项制作了雕塑，并没有使一个人或一群人受益或受损，不属于外部性活动。\nB项：正确，新技术，“帮助”其他企业有效生产，对人有益，属于外部性的活动。\nC项：正确，废渣堆放在田地里，会占用农用地，损害他人利益，还违反了法律禁止占用农用\n地的规定，属于外部性活动。\nD项：正确，鱼类资源枯竭会影响到其他渔民和子孙后代捕鱼，属于外部性的活动。\n本题为选非题，故正确答案为A。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_8", "type": "judge", "section": "三、判断题", "no": 8, "stem": "爱国守法主要是规范公民在公共场合、公共关系中的公共道德行为。", "opts": {}, "ans": "C", "exp": "本题主要考查法律常识——农村土地。根据《宪法》第10条第2款规定，农村和城市郊区的土\n地，除由法律规定属于国家所有的以外，属于集体所有；宅基地和自留地、自留山，也属于集体所\n有。\nA项：正确，农村土地属于农村集体所有，农民只拥有土地的使用权。\nB项：正确，农民可以将土地的承包经营权入股企业。\nC项：错误，农民只拥有土地的使用权，农村土地的所有权属于农村集体，而不是农民本人所\n有。\nD项：正确，“确地”意思是指确认土地的所有权，在我国，农村土地属于集体所有，无需确\n认，但可以确股确权。\n本题为选非题，故正确答案为C。", "module": "综合其他", "module_src": "AI推断", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_9", "type": "judge", "section": "三、判断题", "no": 9, "stem": "见义勇为是每一个公民的道德义务，对有些公民来说，还是法定义务和纪律要求。", "opts": {}, "ans": "C", "exp": "本题考查地理常识，主要涉及区域治理相关内容。\nA项：错误，将重金属冶炼企业迁至B市，并不能缓解对湘江的污染，也未能消除对B市环境\n的影响，还影响了A市的经济发展。\nB项：错误，“B市对A市进行补偿”的说法错误。\nC项：正确，湘江水质遭到污染、B市市民生活遭到影响的源头都是由A市重金属冶炼企业造\n成的，要消除影响，从源头抓起是最好也是最快的处理方法。\nD项：错误，仅进行惩罚并不能从根本上解决污染问题。\n故正确答案为C。", "module": "国情省情", "module_src": "原书解析", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_10", "type": "judge", "section": "三、判断题", "no": 10, "stem": "政府各部门根据部门职权，一般可以向下一级政府正式行文。", "opts": {}, "ans": "C", "exp": "本题主要考查法律常识。\nA项错误，《民法总则》第十八条：成年人为完全民事行为能力人，可以独立实施民事法律行为。年龄\n满18周岁，并且精神正常的，具备完全行为能力。\nB项错误，《民法总则》第十八条：成年人为完全民事行为能力人，可以独立实施民事法律行为。第二\n十二条：不能完全辨认自己行为的成年人为限制民事行为能力人。\nC项正确，《民法总则》第十九条：八周岁以上的未成年人为限制民事行为能力人，实施民事法律行为\n由其法定代理人代理或者经其法定代理人同意、追认，但是可以独立实施纯获利益的民事法律行为或\n者与其年龄、智力相适应的民事法律行为。\nD项错误，《民法总则》第十八条：十六周岁以上的未成年人，以自己的劳动收入为主要生活来源的，\n视为完全民事行为能力人。\n故正确答案为C。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_11", "type": "judge", "section": "三、判断题", "no": 11, "stem": "发文字号由发文机关代字、发文年度和发文顺序号组成。", "opts": {}, "ans": "B", "exp": "本题主要考查法律常识。根据《劳动合同法》第26条规定，下列劳动合同无效或者部分无\n效：(一)以欺诈、胁迫的手段或者乘人之危，使对方在违背真实意思的情况下订立或者变更劳动合同\n的；(二)用人单位免除自己的法定责任、排除劳动者权利的；(三)违反法律、行政法规强制性规定的。\n本案中，劳动合同中约定“何某入职３年内不得怀孕”，排除劳动者生育权，违反了法律的规\n定。劳动合同的该约定属于无效劳动合同条款。\nA项：错误，本案中，“不得怀孕”约定是无效条款，何某怀孕，不构成违约。\nB项：正确，该条款是无效条款，不影响劳动合同其他条款的效力。\nC项：错误，“不得怀孕”条款违反法律规定，属于无效，但不影响合同其他条款的效力。\nD项：错误，何某怀孕，并未构成违约，也未出现用人单位单方解除劳动合同的情形。\n故正确答案为B。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_12", "type": "judge", "section": "三、判断题", "no": 12, "stem": "通知是使用最为广泛的公文，它分为批示性通知、指示性通知、告知性通知和任免性通知等。", "opts": {}, "ans": "A", "exp": "本题主要考查哲学常识——实践的观点。实践的直接现实性是指实践不是仅仅停留在意识范\n围内的精神的观念的活动，而是通过人与客观世界的实际的相互作用而引起客观世界的变化的活动，\n是人与世界之间的实实在在的物质、能量和信息的交换过程。实践的直接现实性是实践所特有的品\n格，是实践和认识、理论的原则区别。实践的直接现实性还决定了实践是检验真理的唯一客观标准。\nA项：正确，实践的直接现实性决定了实践是检验真理的唯一客观标准。\nBCD项：错误，都不能说明实践是检验真理的唯一标准。\n故正确答案为A。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_13", "type": "judge", "section": "三、判断题", "no": 13, "stem": "通报的目的，是使受文单位了解某重要情况和典型事件，从而受到教育。", "opts": {}, "ans": "D", "exp": "本题主要考查哲学常识——质量互变规律。质量互变规律是唯物辩证法的基本规律。它揭示\n了一切事物、现象发展过程中量变和质变的内在联系及其相互转化。又称量变质变规律。这一规律表\n明，事物的发展变化存在两种基本形式，即量变和质变，前者表现为事物及其特性在数量上的增加或\n减少，是一种连续的、不显著的变化，后者是事物根本性质的变化，是渐进过程的中断，是由一种质\n的形态向另一种质的形态的突变。\nA项：错误，“无独必有对，万物皆有偶”主要体现的是矛盾是普遍存在的，万事万物都是对立\n统一的。\nB项：错误，“流水不腐，户枢不蠹”，意指常流的水不发臭，常转的门轴不遭虫蛀，比喻经常\n运动，生命力才能持久，才有旺盛的活力。未体现质量互变规律。\nC项：错误，“日有所思，夜有所梦”，是指白天想的十分关注事情，在晚上会以梦的形式呈现\n出来，睡觉时也会梦到。这主要体现了联系的普遍性，未体现质量互变规律。\nD项：正确，“九层之台，起于累土”，出自春秋《老子》，意思是指九层高台，是从一筐土开\n始逐渐堆积起来的。比喻欲成大事，须从基础做起。体现质量互变规律。\n故正确答案为D。", "module": "公文写作", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_14", "type": "judge", "section": "三、判断题", "no": 14, "stem": "地球内部圈层由外向内分为地壳、地幔和地核。", "opts": {}, "ans": "B", "exp": "本题主要考查时事政治。党的十七大报告强调，要加快转变经济发展方式，促进经济增长由\n主要依靠投资、出口拉动向依靠消费、投资、出口协调拉动转变，由主要依靠第二产业带动向依靠第\n一、第二、第三产业协调带动转变，由主要依靠增加物质资源消耗向主要依靠科技进步、劳动者素质\n提高、管理创新转变。\nA项：错误，促进经济增长由主要依靠投资、出口拉动向依靠消费、投资、出口协调拉动转\n变。\nB项：正确，属于我国经济发展转变方式。\nC项：错误，应该是“要促进经济增长由主要依靠第二产业带动向依靠第一、第二、第三产业\n协调带动转变”。\nD项：错误，应该是“要促进经济增长由主要依靠投资、出口拉动向依靠消费、投资、出口协\n调拉动转变”。\n故正确答案为B。", "module": "综合其他", "module_src": "AI推断", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_15", "type": "judge", "section": "三、判断题", "no": 15, "stem": "DNA 是所有生物的遗传物质。", "opts": {}, "ans": "A", "exp": "本题主要考查时事政治。2012年11月8日，胡锦涛总书记在十八大报告中指出，加快推进国\n防和军队现代化。并强调，建设与我国国际地位相称、与国家安全和发展利益相适应的巩固国防和强\n大军队，是我国现代化建设的战略任务。必须坚持以国家核心安全需求为导向，统筹经济建设和国防\n建设，按照国防和军队现代化建设“三步走”战略构想，加紧完成机械化和信息化建设双重历史任务，力\n争到二０二０年基本实现机械化，信息化建设取得重大进展。\nA项：正确，国防和军队现代化的双重历史任务为完成机械化和信息化建设。\nBCD项：错误，都不是国防和军队现代化的双重历史任务。\n故正确答案为A。", "module": "综合其他", "module_src": "AI推断", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_16", "type": "judge", "section": "三、判断题", "no": 16, "stem": "国家机关、基层单位、人民团体、企事业单位或个人都可以使用公告来公布具体事项。", "opts": {}, "ans": "C", "exp": "本题考查政治知识，主要涉及马克思主义哲学的内容。\nA项：错误，实践决定认识，认识反作用于实践；不是理论决定实践，该项说法错误。\nB项：错误，意识先于物质而存在，强调意识是第一性的观点是唯心主义的观点。\nC项：正确，人在认识世界的时候，总是带有一定的目的和动机，在实施行动之前要预先绘制\n蓝图和行动步骤，所以人能够发挥主观能动性进行改造和创造活动。题干中，建筑师在用蜂蜡建筑蜂\n房前脑海中已经建成，表明人的意识具有目的性和计划性。\nD项：错误，选项说法本身是正确的，但是本题强调的是“在头脑中把它（蜂房）建成了”，并\n没有实际的动手操作，即未体现实践。\n故正确答案为C。", "module": "事业单位常识", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_17", "type": "judge", "section": "三、判断题", "no": 17, "stem": "数字通信技术就是把数字信号直接进行传输的技术。", "opts": {}, "ans": "A", "exp": "本题考查哲学常识。\nA项：正确，物质决定意识，意识反作用于物质，意识相对独立性，二者不能相互替代，所\n以“望梅”这一观念中的东西并不能解决“渴”这一物质的东西。\nB项：错误，物质与意识具有同一性是可知论的观点，与题干无关。\nC项：错误，选项说法错误，认识是主体对客体能动的、创造性的反映。\nD项：错误，选项表述过于绝对，物质的、精神的东西对人都有效用。\n故正确答案为A。", "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_18", "type": "judge", "section": "三、判断题", "no": 18, "stem": "2014 年，成都全市经济总量（GDP）首次突破万亿大关。", "opts": {}, "ans": "C", "exp": "本题考查政治知识，主要涉及哲学知识。\nA项：错误，相对真理是指真理只是对事物在一定范围、一定阶段的正确认识。相对真理是真\n理特性的一个方面，作为真理，它也是对客观事物及其规律的正确反映。而谬误则是对客观事物及其\n规律的歪曲的反映。\nB项：错误，绝对真理和相对真理是真理的两个基本属性，它们是对立统一的关系，任何真理\n都是由相对向绝对永恒发展的。选项中两者是绝对不同的表述过于绝对，表述错误。\nC项：正确，真理的绝对性指真理的无条件性、无限性，即任何真理都包含着客观内容，并体\n现出人类思维的至上性。\nD项：错误，终极真理，既不存在于现实当中，也是现实的人的认识所无法企及的，它充其量\n不过是对人的无限前进和发展的认识及其向客观世界的无限接近所作出的一种理想描述和逻辑假设。\n该说法过于绝对，表述错误。\n故正确答案为C。", "module": "经济", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_19", "type": "judge", "section": "三、判断题", "no": 19, "stem": "首颗由我国自主研发建造的电磁监测试验卫星将于 2017 年发射并投入使用。", "opts": {}, "ans": "B", "exp": "本题考查政治常识。《中共中央关于全面深化改革若干重大问题的决定》指出：完善主要由\n市场决定价格的机制。凡是能由市场形成价格的都交给市场，政府不进行不当干预。推进水、石油、\n天然气、电力、交通、电信等领域价格改革，放开竞争性环节价格。政府定价范围主要限定在重要公\n用事业、公益性服务、网络型自然垄断环节，提高透明度，接受社会监督。完善农产品价格形成机\n制，注重发挥市场形成价格作用。\nA项：正确，居民用电是重要公用事业，属于政府定价范围。\nB项：错误，民营加油站是以营利为目的，不属于公益性服务。\nC项：正确，国家基对基本药物有零售指导价格，是政府直接控制。\nD项：正确，公交车是重要公用事业，属于政府定价范围。\n本题为选非题，故正确答案为B。", "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2017年2月四川省成都_20", "type": "judge", "section": "三、判断题", "no": 20, "stem": "2016 年度国家最高科学技术奖获得者之一的屠呦呦是首次被授予该奖项的女性科学家。", "opts": {}, "ans": "D", "exp": "本题考查政治常识，主要涉及邓小平理论的知识。\nA项：错误，社会主义市场经济理论的主要内涵：a.计划和市场都是都是经济手段，突破了过\n去公认的计划经济和市场经济是代表社会主义和资本主义两种经济制度本质属性的观念；b.作为调节\n经济的两种手段，计划和市场对经济调节各有自己的长处和优势；c.市场经济作为资源配置的一种方式\n本身不具有制度性，但他与社会主义结合必须体现社会主义制度的特征。该项不符合题干，故错误。\nB项：错误，社会主义的根本任务是解放和发展生产力。题干的重点是致富光荣同社会主义的\n关系，不是根本任务。\nC项：错误，社会主义初级阶段，是指我国在生产力落后、商品经济不发达条件下建设社会主\n义必然要经历的特定阶段；社会主义初级阶段的基本特征：以社会主义公有制为主体，多种所有制经\n济共同发展；以按劳分配为主体、多种分配方式并存；必须建立和发展市场经济体制。材料没有体现\n我国社会主义初级阶段理论，不符合题意。\nD项：正确，社会主义的本质，是解放生产力，发展生产力，消灭剥削，消除两极分化，最终\n达到共同富裕。题干重点是致富光荣同社会主义的关系，突出共同富裕。\n故正确答案为D。", "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2017年2月四川省成都市市属事业单位考试《公共基础知识》", "ans_src": "原解析", "chart": [], "material": ""}], "id": "gj76", "title": "2017年2月四川省成都市市属事业单位考试《公共基础知识》"};
+var state = {i:0, ans:{}, submitted:false, left:90*60};
+function optsOf(q){
+  var ks=Object.keys(q.opts).sort();
+  if(ks.length) return ks.map(k=>({k:k,v:q.opts[k]}));
+  // 判断题：√ / ×
+  return [{k:'√',v:'正确'},{k:'×',v:'错误'}];
+}
+function render(){
+  if(state.submitted){renderResult();return;}
+  var q=PAPER.questions[state.i];
+  var mat='';
+  if(q.material) mat+='<div class="mat"><b>资料：</b>'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){mat+='<div class="mat"><img src="../imgs/'+f+'"></div>';});
+  var h=mat+'<div class="stem">'+esc(q.stem)+'</div><div class="opts">';
+  optsOf(q).forEach(function(o,i){
+    var sel=state.ans[q.id]===o.k;
+    h+='<div class="opt'+(sel?' sel':'')+'" data-k="'+o.k+'"><span class="k">'+String.fromCharCode(65+i)+'.</span><span>'+esc(o.v)+'</span></div>';
+  });
+  h+='</div><div class="foot"><button id="prev">上一题</button><button id="submit" class="submit">交卷</button>'+
+     (state.i===PAPER.questions.length-1?'<button id="next">完成</button>':'<button id="next">下一题 →</button>')+'</div>';
+  document.getElementById('card').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){
+    state.ans[q.id]=el.dataset.k; save(); render();
+  };});
+  document.getElementById('prev').onclick=function(){if(state.i>0){state.i--;render();}};
+  document.getElementById('next').onclick=function(){if(state.i<PAPER.questions.length-1){state.i++;render();}};
+  document.getElementById('submit').onclick=function(){state.submitted=true;render();};
+  renderJump();
+}
+function renderJump(){
+  var h='';
+  PAPER.questions.forEach(function(q,i){
+    var cls=(state.ans[q.id]?' done':'')+(i===state.i?' cur':'');
+    h+='<button class="'+cls+'" data-i="'+i+'">'+(i+1)+'</button>';
+  });
+  var j=document.getElementById('jump'); j.innerHTML=h;
+  j.querySelectorAll('button').forEach(function(b){b.onclick=function(){state.i=+b.dataset.i;render();};});
+  document.getElementById('answered').textContent='已答 '+Object.keys(state.ans).length;
+}
+function renderResult(){
+  var right=0, rows='';
+  PAPER.questions.forEach(function(q,i){
+    var ok=state.ans[q.id]===q.ans;
+    // 错题本：做错收录（含题目快照），做对移出
+    if(state.ans[q.id]){ if(ok) WrongBook.remove(q.id); else WrongBook.add(q, state.ans[q.id]); }
+    if(ok)right++;
+    rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.stem.slice(0,60))+'</div>'+
+      '<div class="a">你的答案：<b class="'+(ok?'ok':'no')+'">'+(state.ans[q.id]||'未答')+'</b>　正确答案：<b>'+esc(q.ans||'—')+'</b>'+
+      (q.exp?'<br>解析：'+esc(q.exp.slice(0,150)):'')+'</div></div>';
+  });
+  document.getElementById('card').style.display='none';
+  var r=document.getElementById('res'); r.className='res show';
+  r.innerHTML='<div class="score"><div class="n">'+right+' / '+PAPER.questions.length+'</div><div class="l">答对题数 · 正确率 '+Math.round(right/PAPER.questions.length*100)+'%</div></div>'+
+    '<div class="review"><h3>逐题解析</h3>'+rows+'</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('sy_exam_1',JSON.stringify(state.ans));}catch(e){}}
+document.getElementById('ptitle').textContent=PAPER.title;
+document.getElementById('total').textContent=PAPER.questions.length;
+setInterval(function(){
+  if(state.submitted)return;
+  state.left--;
+  var m=Math.floor(state.left/60),s=state.left%60;
+  document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(state.left<=0){state.submitted=true;render();}
+},1000);
+render();
+</script>
+</body>
+</html>

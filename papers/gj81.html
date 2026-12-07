@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018年6月四川省德阳市事业单位考试《公共基础知识》真题 · 考试模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.title{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.title h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.timer{font-size:20px;color:var(--blue);font-weight:600}
+.instr{font-size:13px;color:var(--sub);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jump button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-size:13px}
+.jump button.done{background:#e8f1ff;border-color:var(--blue);color:var(--blue)}
+.jump button.cur{border:2px solid var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.mat{background:#f8f9fb;border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#333}
+.mat img{max-width:100%;height:auto;display:block;margin:6px 0;border-radius:4px}
+.stem{font-size:16px;line-height:1.8;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:9px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt .k{font-weight:600;color:var(--sub);min-width:20px}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .submit{background:var(--red);color:#fff;border-color:var(--red)}
+.res{background:var(--card);border-radius:12px;padding:24px;display:none}
+.res.show{display:block}
+.score{text-align:center;padding:16px 0}
+.score .n{font-size:48px;font-weight:600;color:var(--blue)}
+.score .l{color:var(--sub);font-size:14px}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--line)}
+.ri .q{font-size:14px;margin-bottom:6px}
+.ri .a{font-size:13px}
+.ok{color:var(--green)}.no{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1><a href="../index.html" style="color:inherit;text-decoration:none">事业编题库</a> · 考试模式</h1><span class="badge">真题</span></div>
+<div class="title">
+  <h2 id="ptitle"></h2>
+  <div class="meta"><span>共 <b id="total"></b> 题</span><span>剩余时间 <span class="timer" id="timer">90:00</span></span><span id="answered">已答 0</span></div>
+  <div class="instr">判断题选 √ / ×，单选选 A–D，简析与案例为多选。计时结束后自动交卷；也可随时点「交卷」。</div>
+</div>
+<div class="jump" id="jump"></div>
+<div class="card" id="card"></div>
+<div class="res" id="res"></div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'sy'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var PAPER = {"mode": "exam", "paper": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "questions": [{"id": "gj_2018年6月四川省德阳_1", "type": "judge", "section": "三、判断题", "no": 1, "stem": "根据我国《宪法》第三十四条的规定，凡是我国年满十八周岁的公民，不分民族种族，性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住年限，一律拥有选举权和被选举权。", "opts": {}, "ans": "B", "exp": "本题考查宪法。\nA项错误，说法不全面。\nB项正确，根据《中华人民共和国宪法》序言规定：“宪法以法律的形式确认了中国各族人民奋斗的成\n果，规定了国家的根本制度和根本任务，是国家的根本法，具有最高的法律效力。”且宪法第一章“总\n纲”部分规定了我国的国家制度与社会制度，第二章与第三章规定了公民权利及国家的权力。故表述正\n确。\nC项错误，说法不全面。\nD项错误，说法错误。宪法是我国的根本法，规定我国的根本制度和根本任务，未全面规定个人与社会\n的法律关系。\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_2", "type": "judge", "section": "三、判断题", "no": 2, "stem": "现行《中华人民共和国宪法》规定，中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。", "opts": {}, "ans": "D", "exp": "本题考查宪法。\n政体即政权的组织形式，指国家统治阶级以何种形式组织政权。\nA项错误，联邦制为国家结构形式的分类。国家结构形式指调整国家的整体与各个组成部分之间的关系\n的形式。现代世界各国的国家结构形式，主要分为单一制和复合制（联邦制）两种。我国为单一制国\n家。\nB项错误，《中华人民共和国宪法》第二条第二款规定：“人民行使国家权力的机关是全国人民代表大\n会和地方各级人民代表大会。”故人民代表大会为我国权力机关。\nC项错误，《中华人民共和国宪法》第一条规定：“中华人民共和国是工人阶级领导的、以工农联盟为\n基础的人民民主专政的社会主义国家” 。故人民民主专政是我国的国体，即国家性质。\nD项正确，《中华人民共和国宪法》第2条规定：“中华人民共和国的一切权力属于人民。人民行使国家\n权力的机关是全国人民代表大会和地方各级代表大会。人民依照法律规定，通过各种途径和形式，管\n理国家事务，管理经济和文化事业，管理社会事务。”第3条规定：“中华人民共和国的国家机构实行民\n主集中制原则。全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民\n监督。国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。”这表明，\n我国的政权组织形式为人民代表大会制，是按照民主集中制原则建立起来的国家根本政治制度。\n故正确答案为D。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_3", "type": "judge", "section": "三、判断题", "no": 3, "stem": "根据我国《民法总则》的规定，非法人组织的财产不足以清偿债务的，均由其出资人或者设立人承担无限责任。", "opts": {}, "ans": "A", "exp": "本题考查宪法。\nA项正确，《中华人民共和国宪法》第一百二十三条规定：“中华人民共和国各级监察委员会是国家的\n监察机关“”。\nB项错误，《中华人民共和国宪法》第一百三十七条规定：“最高人民检察院是最高检察机关。最高人\n民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的\n工作。”\nC项错误，《中华人民共和国宪法》第一百三十四条规定：“中华人民共和国人民检察院是国家的法律\n监督机关。”法律监督亦称“司法监督”或“检察监督”，是行政法制监督的一个重要方面，系合法性的监\n督。\nD项错误，侦查机关指在刑事诉讼活动中，依法享有侦查权并对犯罪案件依法进行侦查的专门机关。我\n国的侦查机关主要是指公安机关、国家安全机关、人民检察院、军队保卫部门和监狱以及走私犯罪侦\n查机关等。\n故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_4", "type": "judge", "section": "三、判断题", "no": 4, "stem": "甲和乙是单位同事，甲下班免费乘坐乙驾驶的机动车回家，但因乙严重违章驾驶发生交通事故导致甲死亡，交警部门认定乙对事故负全部责任。对甲死亡的交通事故乙可以和甲的家属“私了”。", "opts": {}, "ans": "C", "exp": "本题考查民法。\nA项正确，《中华人民共和国民法总则》第八条规定：“民事主体从事民事活动，不得违反法律，不得\n违背公序良俗。”\nB项正确，《中华人民共和国民法总则》第七条规定：“民事主体从事民事活动，应当遵循诚信原则，\n秉持诚实，恪守承诺。”\nC项错误，《中华人民共和国民法总则》中并未规定等价有偿原则。《中华人民共和国民法通则》第四\n条规定：“民事活动应当遵循自愿、公平、等价有偿、诚实信用的原则。”因此，等价有偿属于《中华人\n民共和国民法通则》的规定，现民法基本原则适用《中华人民共和国民法总则》，无等价有偿原则。\nD项正确，《中华人民共和国民法总则》第九条规定：“民事主体从事民事活动，应当有利于节约资\n源、保护生态环境。”此原则也被称为“绿色原则”\n本题为选非题，故正确答案为C。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_5", "type": "judge", "section": "三、判断题", "no": 5, "stem": "为人民服务是社会主义职业道德规范体系的核心。", "opts": {}, "ans": "B", "exp": "本题考查民法。\nA项错误，《中华人民共和国民法总则》第十八条规定：“成年人为完全民事行为能力人，可以独立实\n施民事法律行为。十六周岁以上的未成年人，以自己的劳动收入为主要生活来源的，视为完全民事行\n为能力人。”题干中小明15岁，不符合关于完全民事行为能力人的规定。\nB项正确，《中华人民共和国民法总则》第十九条规定：“八周岁以上的未成年人为限制民事行为能力\n人，实施民事法律行为由其法定代理人代理或者经其法定代理人同意、追认，但是可以独立实施纯获\n利益的民事法律行为或者与其年龄、智力相适应的民事法律行为。”小明年满15岁，属于限制民事行为\n能力人。\nC项错误，《中华人民共和国民法总则》第二十条规定：“不满八周岁的未成年人为无民事行为能力\n人，由其法定代理人代理实施民事法律行为。”第二十一条第一款规定：“不能辨认自己行为的成年人为\n无民事行为能力人，由其法定代理人代理实施民事法律行为。”小明不属于以上两种情况，故非无民事\n行为能力人。\nD项错误，监护能力指作为监护人，承担监督和保护被监护人的人身及财产等合法权益的法律职责的行\n为能力。根据《中华人民共和国民法总则》第二章第二节关于监护的相关规定，未成年人不具备监护\n资格，无监护能力。小明未成年，不符合法律关于监护人能力人的规定。\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_6", "type": "judge", "section": "三、判断题", "no": 6, "stem": "三大改造的完成，标志着我国社会主义基本制度的完善。", "opts": {}, "ans": "C", "exp": "本题考查民法。\nA项正确，《中华人民共和国民法总则》第一百六十四条第二款规定：“代理人和相对人恶意串通，损\n害被代理人合法权益的，代理人和相对人应当承担连带责任。”选项说法正确。\nB项正确，《中华人民共和国民法总则》第一百六十七条规定：“代理人知道或者应当知道代理事项违\n法仍然实施代理行为，或者被代理人知道或者应当知道代理人的代理行为违法未作反对表示的，被代\n理人和代理人应当承担连带责任。”选项说法正确。\nC项错误，D项正确，《中华人民共和国民法总则》第一百六十七条规定：“代理人知道或者应当知道代\n理事项违法仍然实施代理行为，或者被代理人知道或者应当知道代理人的代理行为违法未作反对表示\n的，被代理人和代理人应当承担连带责任。”应该是未作“反对”表示，而不是“否认”表示。故C项描述错\n误，D项描述正确。\n本题为选非题，故正确答案为C。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_7", "type": "judge", "section": "三、判断题", "no": 7, "stem": "长江是中国南方最大的河流。", "opts": {}, "ans": "A", "exp": "本题考查民法。\nA项错误，物权中只有所有权是永久性的，其他的物权并不具有永久性。\nB、C项正确，物权是“对世权”，“对世权”又称“绝对权”。即权利主体只有一个，而义务主体为不特定的\n第三人，物权人有权排除他人对物上权利行使的干涉，可以对抗一切不特定的人，故称“对世权”。\nD项正确，《中华人民共和国物权法》第四条规定：“国家、集体、私人的物权和其他权利人的物权受\n法律保护，任何单位和个人不得侵犯”，即排除他人干涉的权利 。\n本题为选非题，故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_8", "type": "judge", "section": "三、判断题", "no": 8, "stem": "积极防御战略思想是中国共产党军事战略思想的基本点。", "opts": {}, "ans": "B", "exp": "本题考查民法。\nA项错误，5月3日是签订合同的时间，所有权不发生变动。\nB项正确，《中华人民共和国物权法》第九条规定：“不动产物权的设立、变更、转让和消灭，经依法\n登记，发生效力；未经登记，不发生效力，但法律另有规定的除外。”房屋属于不动产，题干中“5月15\n日双方到不动产登记中心办理了房屋过户登记”，故5月15日为物权变动时间，即王某取得房屋所有权\n的时间。\nC项错误，5月21日为银行发放贷款的时间，不发生物权变动的效力。\nD项错误，5月22日是房屋交付的时间，不发生物权变动的效力。\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_9", "type": "judge", "section": "三、判断题", "no": 9, "stem": "四川是我国的资源大省、人口大省、经济强省。", "opts": {}, "ans": "B", "exp": "本题考查民法。\nA项错误，《中航华人民共和国民法总则》 第一百二十二条规定：“因他人没有法律根据，取得不当利\n益，受损失的人有权请求其返还不当利益。”这是民法关于不当得利的规定，选项李某属于不当得利。\nB项正确，《中华人民共和国民法总则》第一百二十一条规定：“没有法定的或者约定的义务，为避免\n他人利益受损失而进行管理的人，有权请求受益人偿还由此支出的必要费用。”这是民法关于无因管理\n的规定，选项张某行为属于无因管理。\nC项错误，《中华人民共和国民法总则》第一百二十条规定：“民事权益受到侵害的，被侵权人有权请\n求侵权人承担侵权责任”。王某在饭店摔倒，对酒店享有债权。\nD项错误，《中华人民共和国民法总则》第一百二十条规定：“民事权益受到侵害的，被侵权人有权请\n求侵权人承担侵权责任”。肖某在乘坐出租车途中受伤，肖某对于出租车司机享有债权。\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_10", "type": "judge", "section": "三、判断题", "no": 10, "stem": "德阳是世界最大的大型铸锻钢制造基地。", "opts": {}, "ans": "C", "exp": "本题考查民法。\nA、B、D项正确，《中华人民共和国物权法》第七十条规定：“业主对建筑物内的住宅、经营性用房等\n专有部分享有所有权，对专有部分以外的共有部分享有共有和共同管理的权利。”故ABD选项说法正\n确。\nC项错误，建筑物区分所有权不包括共有部分的单独处分权。\n本题为选非题，故正确答案为C。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_11", "type": "judge", "section": "三、判断题", "no": 11, "stem": "交通事故认定书是公安交通管理部门通过对交通事故现场勘察、技术分析和有关检验鉴定结论，分析查明交通事故的基本事实，成因和当事人责任后所作的技术性结论，结论具有拘束力和执行力。", "opts": {}, "ans": "D", "exp": "本题考查民法。\nA项正确，《中华人民共和国合同法》第十五条规定：“要约邀请是希望他人向自己发出要约的意思表\n示。寄送的价目表、拍卖公告、招标公告、招股说明书、商业广告等为要约邀请。”拍卖公告属于要约\n邀请。据此可知，ABC选项正确。\nD项错误，《中华人民共和国合同法》第十五条规定：“…商业广告的内容符合要约规定的，视为要\n约。”商品在商场柜台标价展示，内容符合要约规定，故为要约。\n本题为选非题，故正确答案为D。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_12", "type": "judge", "section": "三、判断题", "no": 12, "stem": "机动车与非机动车驾驶人、行人之间发生交通事故，非机动车驾驶人、行人没有过错的，由机动车一方承担赔偿责任；有证据证明非机动车驾驶人行人有过错的，根据过错程度适当减轻机动车一方的赔偿责任；机动车一方没有过错的，不承担赔偿责任。", "opts": {}, "ans": "A", "exp": "本题考查民法。\nA项错误，《中华人民共和国合同法》第四十二条：“当事人在订立合同过程中有下列情形之一，给对\n方造成损失的，应当承担损害赔偿责任…”此为合同法关于缔约过失责任的规定，而不是违约责任。\nB项正确，《中华人民共和国合同法》第一百零七条规定：“当事人一方不履行合同义务或者履行合同\n义务不符合约定的，应当承担继续履行、采取补救措施或者赔偿损失等违约责任。”故违反合同义务需\n承担违约责任。\nC项正确，《中华人民共和国合同法》第一百零七条规定：“当事人一方不履行合同义务或者履行合同\n义务不符合约定的，应当承担继续履行、采取补救措施或者赔偿损失等违约责任。”，未要求违约人过\n错为前提，故为无过错责任。\nD项正确，《中华人民共和国合同法》 第一百一十七条第一款规定：“因不可抗力不能履行合同的，根\n据不可抗力的影响，部分或者全部免除责任，但法律另有规定的除外。”因此，不可抗力为法定的免责\n事由。\n本题为选非题，故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_13", "type": "judge", "section": "三、判断题", "no": 13, "stem": "人事争议发生后，当事人既可以进行协商，也可以不经过协商去申请调解，既可以不经过协商也不申请调解就直接申请仲裁，也可以不经过仲裁直接提起诉讼。", "opts": {}, "ans": "A", "exp": "本题考查民法。\nA项正确，《中华人民共和国专利法》第二十三条规定：“授予专利权的外观设计，应当不属于现有设\n计；也没有任何单位或者个人就同样的外观设计在申请日以前向国务院专利行政部门提出过申请，并\n记载在申请日以后公告的专利文件中。”这是关于外观设计的新颖性的规定，因此，外观设计被授予专\n利的条件是具有新颖性。\nB、C项错误，《中华人民共和国专利法》第二十二条规定：“授予专利权的发明和实用新型，应当具备\n新颖性、创造性和实用性。”因此，创造性、实用性属于发明和实用新型申请专利的条件。\nD项错误，《中华人民共和国专利法》是十一条第二款规定：外观设计专利权被授予后，任何单位或者\n个人未经专利权人许可，都不得实施其专利，即不得为生产经营目的制造、许诺销售、销售、进口其\n外观设计专利产品。这就是关于独占性的规定，但它不是授予专利的条件，而是被授予后专利人享有\n的权利。\n故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_14", "type": "judge", "section": "三、判断题", "no": 14, "stem": "当经济中出现通货膨胀又不太严重时，可实行紧缩性财政政策和扩张性货币政策，用紧缩财政压缩总需求，又用扩张性货币政策低利率，以免财政过度紧缩而引起衰退。", "opts": {}, "ans": "D", "exp": "本题考查民法。\nA、B、C项正确，《中华人民共和国民法总则》第一百一十条规定：“自然人享有生命权、身体权、健\n康权、姓名权、肖像权、名誉权、荣誉权、隐私权、婚姻自主权等权利。法人、非法人组织享有名称\n权、名誉权、荣誉权等权利。”据此，隐私权是自然人的人身权利，法人、非法人组织不具有该权利。\n本题为选非题，故正确答案为D。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_15", "type": "judge", "section": "三、判断题", "no": 15, "stem": "恩格尔系数是指食品支出总额占个人消费支出总额的比重，恩格尔系数越大，就说明这个家庭或国家的生活水平越高。", "opts": {}, "ans": "C", "exp": "本题考查民法。\n根据《中华人民共和国合同法》第一百二十九条规定：“因国际货物买卖合同和技术进出口合同争议提\n起诉讼或者申请仲裁的期限为四年，自当事人知道或者应当知道其权利受到侵害之日起计算。因其他\n合同争议提起诉讼或者申请仲裁的期限，依照有关法律的规定。”据此，C选项正确。\n故正确答案为C。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_16", "type": "judge", "section": "三、判断题", "no": 16, "stem": "人工智能亦称人的智能，其本质是对人的思维的信息过程的模拟，是人的智能的物化。", "opts": {}, "ans": "B", "exp": "本题考查程序法。\nA项正确，《中华人民共和国民事诉讼法》第三十九条规定：“人民法院审理第一审民事案件，由审判\n员、陪审员共同组成合议庭或者由审判员组成合议庭。”《中华人民共和国民事诉讼法》第四十条规\n定：“人民法院审理第二审民事案件，由审判员组成合议庭。”因此说法正确。\nB项错误，《中华人民共和国民事诉讼法》第一百四十八条规定：“人民法院对公开审理或者不公开审\n理的案件，一律公开宣告判决。”\nC项正确，《中华人民共和国民事诉讼法》第四十条规定：“人民法院审理第二审民事案件，由审判员\n组成合议庭。”因此陪审员不参与到第二审民事案件审理中。\nD项正确，《中华人民共和国民事诉讼法》第一百五十五条规定：“最高人民法院的判决、裁定，以及\n依法不准上诉或者超过上诉期没有上诉的判决、裁定，是发生法律效力的判决、裁定。”\n本题为选非题，故正确答案为B。", "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_17", "type": "judge", "section": "三、判断题", "no": 17, "stem": "“三农”问题是农业、农村、农民问题的简称，其本质是农民不能平等参与工业化、城市化进程，不能公平分享工业化、城市化成果的问题。", "opts": {}, "ans": "C", "exp": "本题考查程序法。\nA项正确，《中华人民共和国民事诉讼法》第九十三条规定：“人民法院审理民事案件，根据当事人自\n愿的原则，在事实清楚的基础上，分清是非，进行调解。”\nB项正确，《最高人民法院关于人民法院民事调解工作若干问题的规定》第一条规定：“人民法院对受\n理的第一审、第二审和再审民事案件，可以在答辩期满后裁判作出前进行调解。在征得当事人各方同\n意后，人民法院可以在答辩期满前进行调解。”\nC项错误，《最高人民法院关于人民法院民事调解工作若干问题的规定》第二条规定：“对于有可能通\n过调解解决的民事案件，人民法院应当调解。但适用特别程序、督促程序、公示催告程序、破产还债\n程序的案件，婚姻关系、身份关系确认案件以及其他依案件性质不能进行调解的民事案件，人民法院\n不予调解。”\nD项正确，《中华人民共和国民事诉讼法》第一百三十三条第二款规定：“人民法院对受理的案件，分\n别情形，予以处理：（二）开庭前可以调解的，采取调解方式及时解决纠纷；”因此，调解是人民法院\n行使审判权解决民事案件的方式之一。\n本题为选非题，故正确答案为C。", "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_18", "type": "judge", "section": "三、判断题", "no": 18, "stem": "《中共中央关于深化党和国家机构改革的决定》指出，党政群所属事业单位是提供公共服务的重要力量。全面推进承担行政职能的事业单位改革，理顺政事关系，实现政事分开，不再设立承担行政职能的事业单位。", "opts": {}, "ans": "B", "exp": "本题考查劳动法相关知识。\n《中华人民共和国劳动合同法》第七条规定：“用人单位自用工之日起即与劳动者建立劳动关系。” 据\n此，B项正确。\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_19", "type": "judge", "section": "三、判断题", "no": 19, "stem": "2017年年底，世界首颗量子科学实验卫星“墨子号”在我国发射成功。", "opts": {}, "ans": "A", "exp": "本题考查劳动法相关知识。\n根据《中华人民共和国劳动合同法》第十二条规定：“劳动合同分为固定期限劳动合同、无固定期限劳\n动合同和以完成一定工作任务为期限的劳动合同。”据此，A选项不符合题意，B、C、D项正确。\n本题为选非题，故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年6月四川省德阳_20", "type": "judge", "section": "三、判断题", "no": 20, "stem": "党的十九大报告指出，要深化事业单位改革，强化公益属性，推进政事分开，事企分开、管办分离。", "opts": {}, "ans": "D", "exp": "本题考查劳动法相关知识。\n《中华人民共和国劳动合同法》第十七条规定：“劳动合同应当具备以下条款：（三）劳动合同期限”；\n（五）工作时间和休息休假；（六）劳动报酬；（七）社会保险”。故A、B、C项正确。\nD项错误，试用期不属于《中华人民共和国劳动合同法》规定的劳动合同的必备条款。\n本题为选非题，故正确答案为D。", "module": "法律", "module_src": "原书解析", "source": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}], "id": "gj81", "title": "2018年6月四川省德阳市事业单位考试《公共基础知识》真题"};
+var state = {i:0, ans:{}, submitted:false, left:90*60};
+function optsOf(q){
+  var ks=Object.keys(q.opts).sort();
+  if(ks.length) return ks.map(k=>({k:k,v:q.opts[k]}));
+  // 判断题：√ / ×
+  return [{k:'√',v:'正确'},{k:'×',v:'错误'}];
+}
+function render(){
+  if(state.submitted){renderResult();return;}
+  var q=PAPER.questions[state.i];
+  var mat='';
+  if(q.material) mat+='<div class="mat"><b>资料：</b>'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){mat+='<div class="mat"><img src="../imgs/'+f+'"></div>';});
+  var h=mat+'<div class="stem">'+esc(q.stem)+'</div><div class="opts">';
+  optsOf(q).forEach(function(o,i){
+    var sel=state.ans[q.id]===o.k;
+    h+='<div class="opt'+(sel?' sel':'')+'" data-k="'+o.k+'"><span class="k">'+String.fromCharCode(65+i)+'.</span><span>'+esc(o.v)+'</span></div>';
+  });
+  h+='</div><div class="foot"><button id="prev">上一题</button><button id="submit" class="submit">交卷</button>'+
+     (state.i===PAPER.questions.length-1?'<button id="next">完成</button>':'<button id="next">下一题 →</button>')+'</div>';
+  document.getElementById('card').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){
+    state.ans[q.id]=el.dataset.k; save(); render();
+  };});
+  document.getElementById('prev').onclick=function(){if(state.i>0){state.i--;render();}};
+  document.getElementById('next').onclick=function(){if(state.i<PAPER.questions.length-1){state.i++;render();}};
+  document.getElementById('submit').onclick=function(){state.submitted=true;render();};
+  renderJump();
+}
+function renderJump(){
+  var h='';
+  PAPER.questions.forEach(function(q,i){
+    var cls=(state.ans[q.id]?' done':'')+(i===state.i?' cur':'');
+    h+='<button class="'+cls+'" data-i="'+i+'">'+(i+1)+'</button>';
+  });
+  var j=document.getElementById('jump'); j.innerHTML=h;
+  j.querySelectorAll('button').forEach(function(b){b.onclick=function(){state.i=+b.dataset.i;render();};});
+  document.getElementById('answered').textContent='已答 '+Object.keys(state.ans).length;
+}
+function renderResult(){
+  var right=0, rows='';
+  PAPER.questions.forEach(function(q,i){
+    var ok=state.ans[q.id]===q.ans;
+    // 错题本：做错收录（含题目快照），做对移出
+    if(state.ans[q.id]){ if(ok) WrongBook.remove(q.id); else WrongBook.add(q, state.ans[q.id]); }
+    if(ok)right++;
+    rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.stem.slice(0,60))+'</div>'+
+      '<div class="a">你的答案：<b class="'+(ok?'ok':'no')+'">'+(state.ans[q.id]||'未答')+'</b>　正确答案：<b>'+esc(q.ans||'—')+'</b>'+
+      (q.exp?'<br>解析：'+esc(q.exp.slice(0,150)):'')+'</div></div>';
+  });
+  document.getElementById('card').style.display='none';
+  var r=document.getElementById('res'); r.className='res show';
+  r.innerHTML='<div class="score"><div class="n">'+right+' / '+PAPER.questions.length+'</div><div class="l">答对题数 · 正确率 '+Math.round(right/PAPER.questions.length*100)+'%</div></div>'+
+    '<div class="review"><h3>逐题解析</h3>'+rows+'</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('sy_exam_1',JSON.stringify(state.ans));}catch(e){}}
+document.getElementById('ptitle').textContent=PAPER.title;
+document.getElementById('total').textContent=PAPER.questions.length;
+setInterval(function(){
+  if(state.submitted)return;
+  state.left--;
+  var m=Math.floor(state.left/60),s=state.left%60;
+  document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(state.left<=0){state.submitted=true;render();}
+},1000);
+render();
+</script>
+</body>
+</html>

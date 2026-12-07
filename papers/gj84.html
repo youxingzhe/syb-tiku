@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018年四川雅安事业单位考试《公共基础知识》真题 · 考试模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.title{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.title h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.timer{font-size:20px;color:var(--blue);font-weight:600}
+.instr{font-size:13px;color:var(--sub);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jump button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-size:13px}
+.jump button.done{background:#e8f1ff;border-color:var(--blue);color:var(--blue)}
+.jump button.cur{border:2px solid var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.mat{background:#f8f9fb;border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#333}
+.mat img{max-width:100%;height:auto;display:block;margin:6px 0;border-radius:4px}
+.stem{font-size:16px;line-height:1.8;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:9px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt .k{font-weight:600;color:var(--sub);min-width:20px}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .submit{background:var(--red);color:#fff;border-color:var(--red)}
+.res{background:var(--card);border-radius:12px;padding:24px;display:none}
+.res.show{display:block}
+.score{text-align:center;padding:16px 0}
+.score .n{font-size:48px;font-weight:600;color:var(--blue)}
+.score .l{color:var(--sub);font-size:14px}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--line)}
+.ri .q{font-size:14px;margin-bottom:6px}
+.ri .a{font-size:13px}
+.ok{color:var(--green)}.no{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1><a href="../index.html" style="color:inherit;text-decoration:none">事业编题库</a> · 考试模式</h1><span class="badge">真题</span></div>
+<div class="title">
+  <h2 id="ptitle"></h2>
+  <div class="meta"><span>共 <b id="total"></b> 题</span><span>剩余时间 <span class="timer" id="timer">90:00</span></span><span id="answered">已答 0</span></div>
+  <div class="instr">判断题选 √ / ×，单选选 A–D，简析与案例为多选。计时结束后自动交卷；也可随时点「交卷」。</div>
+</div>
+<div class="jump" id="jump"></div>
+<div class="card" id="card"></div>
+<div class="res" id="res"></div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'sy'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var PAPER = {"mode": "exam", "paper": "2018年四川雅安事业单位考试《公共基础知识》真题", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "questions": [{"id": "gj_2018年四川雅安事业单_1", "type": "judge", "section": "四、判断题", "no": 1, "stem": "习近平同志指出，历史是人民书写的，一切成就归功于人民。", "opts": {}, "ans": "B", "exp": "本题考查时事政治。\nB项正确，2017年11月4日，新修订的《中华人民共和国反不正当竞争法》经全国人大常委会表决通\n过，2018年1月1日起施行。全国人大常委会法工委负责人表示，《反不正当竞争法》是我国社会主义\n市场经济法律体系中的一部重要法律，其颁布实施已有20多年。这次修订《反不正当竞争法》，是为\n了适应我国经济社会发展的变化，针对不正当竞争行为的新情况、新问题，进一步完善相应的规制规\n则，有利于规范市场竞争秩序，保护经营者和消费者的合法权益。\n故正确答案为B。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_2", "type": "judge", "section": "四、判断题", "no": 2, "stem": "政府对社会组织的监管必须以事后监管为主，事中监管可以忽略。", "opts": {}, "ans": "C", "exp": "本题考查时事政治。\nC项正确，中共中央总书记、国家主席习近平于2017年11月10日至11日赴越南岘港出席亚太经合组织\n（APEC）第二十五次领导人非正式会议，并于11月12日至14日对越南、老挝进行国事访问。这是中\n共十九大胜利闭幕后，中国领导人首次出席国际多边会议和出访，具有重要意义，受到国际社会高度\n关注。\n故正确答案为C。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_3", "type": "judge", "section": "四、判断题", "no": 3, "stem": "中国有五个经济特区，其中，深圳经济特区是中国最大的经济特区，也是中国唯一的省级经济特区。", "opts": {}, "ans": "A", "exp": "本题考查时事政治。\nA项正确，2017年12月18日至20日，中央经济工作会议在北京举行。习近平在会上发表重要讲话，总\n结党的十八大以来我国经济发展历程，分析当前经济形势，部署2018年经济工作。李克强在讲话中对\n2018年经济工作作出了具体部署，并作了总结讲话。\n故正确答案为A。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_4", "type": "judge", "section": "四、判断题", "no": 4, "stem": "小红是某中学的初中生，学习成绩较差，则她的父母可以让小红辍学。", "opts": {}, "ans": "C", "exp": "本题考查时事政治。\nC项正确，中国共产党第十九届中央委员会第二次全体会议于2018年1月18日至19日在北京举行。全会\n由中央政治局主持。中央委员会总书记习近平作了重要讲话。全会审议通过了《中共中央关于修改宪\n法部分内容的建议》，张德江就《建议（草案）》向全会作了说明。全会认为，修改该法是国家政治\n生活中的一件大事，是党中央从新时代坚持和发展中国特色社会主义全局和战略高度作出的重大决\n策，也是推进全面依法治国、推进国家治理体系和治理能力现代化的重大举措。\n故正确答案为C。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_5", "type": "judge", "section": "四、判断题", "no": 5, "stem": "根据《中华人民共和国宪法》的规定，中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。", "opts": {}, "ans": "B", "exp": "本题考查中国历史。\nB项正确，1949年12月2日，中央人民政府委员会第四次会议接受全国政协的建议，通过了《关于中华\n人民共和国国庆日的决议》，决定每年10月1日，即中华人民共和国宣告成立的伟大日子，为中华人民\n共和国国庆日。\n故正确答案为B。", "module": "科技文化", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_6", "type": "judge", "section": "四、判断题", "no": 6, "stem": "公文标题可分一行或多行居中排列。", "opts": {}, "ans": "C", "exp": "本题考查时事政治。\nC项正确，2013年6月18日，习近平总书记在党的群众路线教育实践活动工作会议上指出：我们必须看\n到，面对世情、国情、党情的深刻变化，精神懈怠危险、能力不足危险、脱离群众危险、消极腐败危\n险更加尖锐地摆在全党面前，党内脱离群众的现象大量存在，集中表现在形式主义、官僚主义、享乐\n主义和奢靡之风这“四风”上。习总书记指出我们党面对的“四种危险”，是裂化党群关系、干群关系，败\n坏党的形象的罪魁祸首，为人民群众所深恶痛绝，与党的宗旨格格不入。\n故正确答案为C。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_7", "type": "judge", "section": "四、判断题", "no": 7, "stem": "声音在真空中的传播速度比在水中快。", "opts": {}, "ans": "C", "exp": "本题考查中国特色社会主义理论体系。\nC项正确，《中共中央关于农业和农村工作若干重大问题的决定》中指出，始终把农业放在国民经济发\n展的首位。农业是国民经济的基础。大力发展农业不仅是保障人民生活的要求，也是发展工业和第三\n产业的需要。\n故正确答案为C。", "module": "政治理论", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_8", "type": "judge", "section": "四、判断题", "no": 8, "stem": "不倒翁的设计运用到杠杆原理。", "opts": {}, "ans": "B", "exp": "本题考查国情省情。\nB项正确，全国政协副主席、民革中央常务副主席齐续春率全国政协提案委员会调研组一行2016年7月\n来川，就“发展四川彝区、藏区特色旅游，推动民族地区脱贫致富”重点提案督办展开调研，并于7月19\n日召开座谈会。四川省副省长杨洪波在汇报工作时介绍，四川是全国第二大藏区、最大的彝族聚居区\n和唯一的羌族聚居区，辖甘孜藏族自治州、阿坝藏族羌族自治州、凉山彝族自治州和马边彝族自治\n县、峨边彝族自治县、北川羌族自治县等“三州三县”，另有16个民族待遇县（区）及100余个民族乡。\n故正确答案为B。", "module": "国情省情", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_9", "type": "judge", "section": "四、判断题", "no": 9, "stem": "经济全球化的过程是生产社会化程度不断提高的过程。在经济全球化过程中，社会分工得以在更大范围内进行，资金、技术等生产要素可以在国际社会流动和优化配置，由此可以带来巨大的分工利益，推动世界生产力的发展。", "opts": {}, "ans": "D", "exp": "本题考查国情省情。\nD项正确，2017年四川地区生产总值（GDP）达到36980.2亿元，增速为8.1%，经济运行呈现总体平\n稳、稳中有进、稳中向好的发展态势。排名全省第二的绵阳实现历史性跨越，GDP总量达到2074.8亿\n元，顺利实现年初定下的“冲刺两千亿”目标，成为四川省首个跨过2000亿门槛的地级市。\n故正确答案为D。", "module": "国情省情", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_10", "type": "judge", "section": "四、判断题", "no": 10, "stem": "股份制可以成为公有制的实现形式。", "opts": {}, "ans": "B", "exp": "本题考查行政管理。\nA项错误，没有“社会保障以社会主义为本色”这种说法，资本主义也有社会保障。\nB项正确，社会保障立法，说明社会保障事业要落实到法制的轨道上，从法律上保障社会保障。故\n选项表述正确。\nC项错误，“社会保障是解决贫富悬殊的唯一手段”说法有误，社会保障不是解决贫富悬殊的唯一手\n段，解决贫富悬殊的方法还有优化收入分配等。\nD项错误，社会保障是社会稳定的“安全网”，如果将犯罪分子排斥在外，会影响社会稳定，故对于完善\n的社会保障体系来说，不能将犯罪分子排斥在外。\n故正确答案为B。", "module": "事业单位常识", "module_src": "大纲归并(自动)", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_11", "type": "judge", "section": "四、判断题", "no": 11, "stem": "外汇储备是一个国家货币当局所持有的用于弥补国际收支赤字、维持该国货币汇率稳定的国际间普遍接受的外国货币，是国际储备的一部分。", "opts": {}, "ans": "C", "exp": "本题考查国情省情。\nC项正确，中国位于亚洲东部，太平洋西岸。陆地面积约960万平方千米，东部和南部大陆海岸线1.8万\n多千米，内海和边海的水域面积约470多万平方千米。海域分布有大小岛屿7600多个，其中台湾岛最\n大，面积35798平方千米。我国同14国接壤，与8国海上相邻。省级行政区划为4个直辖市（北京市、\n天津市、上海市、重庆市），23个省，5个自治区（内蒙古自治区、宁夏回族自治区、新疆维吾尔自治\n区、西藏自治区、广西壮族自治区），2个特别行政区（香港特别行政区、澳门特别行政区），首都北\n京。", "module": "国情省情", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_12", "type": "judge", "section": "四、判断题", "no": 12, "stem": "商业银行是指吸收公众存款、发放贷款、办理结算等业务，并以公共服务为主要经营目标的金融机构。", "opts": {}, "ans": "A", "exp": "本题考查中国特色社会主义理论体系。\nA项正确，1992年初，邓小平在\"南方谈话\"中提出：“社会主义的本质，是解放发展生产力，消灭\n剥削，消除两极分化，最终达到共同富裕。”故题干所述的是关于社会主义本质的理论。\nB项错误，中国特色社会主义理论体系包括邓小平理论、 “三个代表”重要思想、科学发展观等。\nC项错误，1987年10月召开的党的十三大系统地阐述了社会主义初级阶段理论。社会主义初级阶\n段包含两层含义：第一，中国社会已经是社会主义社会。我们必须坚持而不能离开社会主义。第二，\n中国的社会主义社会还处在初级阶段，我们必须从这个实际出发，而不能超越这个阶段。\nD项错误，社会主义市场经济就是同社会主义基本社会制度结合在一起的市场经济，体现社会主义的根\n本性质，是使市场在社会主义国家宏观调控下对资源配置起决定性作用的经济体制。社会主义市场经\n济理论是邓小平理论的重要组成部分，是对马克思主义的创新和发展。\n故正确答案为A。", "module": "政治理论", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_13", "type": "judge", "section": "四、判断题", "no": 13, "stem": "古人常用“家”“舍”等谦词来称自己一方的亲属朋友。", "opts": {}, "ans": "D", "exp": "本题考查时事政治。\nA、B、C项正确，2016年8月，中共中央办公厅、国务院办公厅印发了《关于改革社会组织管理制度\n促进社会组织健康有序发展的意见》，《意见》中提到，当前，我国正处于全面建成小康社会决胜阶\n段，改革社会组织管理制度、促进社会组织健康有序发展，有利于厘清政府、市场、社会关系，完善\n社会主义市场经济体制；有利于改进公共服务供给方式，加强和创新社会治理；有利于激发社会活\n力，巩固和扩大党的执政基础。\nD项错误，改革社会组织管理制度、促进社会组织健康有序发展与对外贸易和国际交往无关，无法促进\n国际收支平衡。\n本题为选非题，故正确答案为D。", "module": "时政", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_14", "type": "judge", "section": "四、判断题", "no": 14, "stem": "我国古代用十二地支表示一天的十二个时辰，其中辰时指的是早上5～6点。", "opts": {}, "ans": "C", "exp": "本题考查中国特色社会主义理论体系。\nC项错误，2016年8月，中共中央办公厅、国务院办公厅印发了《关于改革社会组织管理制度促进社会\n组织健康有序发展的意见》，《意见》中提到，以社会团体、基金会和社会服务机构为主体组成的社\n会组织，是我国社会主义现代化建设的重要力量。\n本题为选非题，故正确答案为C。", "module": "政治理论", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_15", "type": "judge", "section": "四、判断题", "no": 15, "stem": "“勤俭自强”是公民对待生活和工作的道德规范，是指在日常生活中要信守诺言，忠诚待人。", "opts": {}, "ans": "B", "exp": "本题考查刑法。\n根据《中华人民共和国刑法》第四十八条第一款规定：“死刑只适用于罪行极其严重的犯罪分子。对于\n应当判处死刑的犯罪分子，如果不是必须立即执行的，可以判处死刑同时宣告缓期二年执行。”\n故正确答案为B。", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_16", "type": "judge", "section": "四、判断题", "no": 16, "stem": "从业人员职业道德素质的提高，一方面靠他律，即社会的培养和组织的教育；另一方面取决于自己的主观努力，即自我修养。两个方面缺一不可，而且后者更加重要。", "opts": {}, "ans": "A", "exp": "本题考查刑法。\nA项正确，非法进行节育手术罪，是指未取得医生执业资格的人擅自为他人进行节育复通手术、假\n节育手术、终止妊娠手术或者摘取宫内节育器，情节严重的行为。题干中的张某是某医学院四年级学\n生，未取得医师执业资格，擅自为他人进行终止妊娠的手术，情节严重，构成非法进行节育手术罪。\nB项错误，根据《中华人民共和国刑法》第二百三十二条规定：“故意杀人的，处死刑、无期徒刑\n或者十年以上有期徒刑；情节较轻的，处三年以上十年以下有期徒刑。”题干中的张某主观方面不是故\n意，故不构成故意杀人罪。\nC项错误，故意伤害罪，是指故意非法伤害他人身体并达到一定的严重程度、应受刑法处罚的犯罪\n行为。题干中的张某主观方面不是故意，故不构成故意伤害罪。\nD项错误，过失致人死亡罪，是指行为人因疏忽大意没有预见到或者已经预见到而轻信能够避免造成的\n他人死亡，剥夺他人生命权的行为。张某擅自为他人进行终止妊娠的手术，应当预见手术风险，仍为\n他人进行手术，引发大出血状况，导致他人死亡，符合过失致人死亡罪和非法进行节育手术罪的构成\n要件。张某的一个行为触犯两个法条，属于法条竞合，前罪属于一般规定，后罪是特别规定，应当依\n照非法进行节育手术罪定罪处罚。\n故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_17", "type": "judge", "section": "四、判断题", "no": 17, "stem": "可持续发展意味着维护、合理使用并且提高自然资源基础，这种基础支撑着生态抗压力及经济的增长。", "opts": {}, "ans": "A", "exp": "本题考查民法。根据《中华人民共和国继承法》第十条规定：“遗产按照下列顺序继承：第一顺序：配\n偶、子女、父母。第二顺序：兄弟姐妹、祖父母、外祖父母。继承开始后，由第一顺序继承人继承，\n第二顺序继承人不继承。没有第一顺序继承人继承的，由第二顺序继承人继承。本法所说的子女，包\n括婚生子女、非婚生子女、养子女和有扶养关系的继子女。本法所说的父母，包括生父母、养父母和\n有扶养关系的继父母。本法所说的兄弟姐妹，包括同父母的兄弟姐妹、同父异母或者同母异父的兄弟\n姐妹、养兄弟姐妹、有扶养关系的继兄弟姐妹。”选项中，王大爷的老伴即配偶，属于第一顺序继承\n人，相较于王大爷的弟弟、王大爷的孙子、王大爷的侄子，具有优先继承权。\n故正确答案为A。", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_18", "type": "judge", "section": "四、判断题", "no": 18, "stem": "事业单位岗位中专业技术岗位的设置要符合专业技术工作的规律和特点，适应发展社会公益事业与提高专业水平的需要。", "opts": {}, "ans": "C", "exp": "本题考查劳动法。根据《中华人民共和国劳动争议调解仲裁法》第二条规定：“中华人民共和国境内的\n用人单位与劳动者发生的下列劳动争议，适用本法：（一）因确认劳动关系发生的争议；（二）因订\n立、履行、变更、解除和终止劳动合同发生的争议；（三）因除名、辞退和辞职、离职发生的争议；\n（四）因工作时间、休息休假、社会保险、福利、培训以及劳动保护发生的争议；（五）因劳动报\n酬、工伤医疗费、经济补偿或者赔偿金等发生的争议；（六）法律、法规规定的其他劳动争议。”\nA项正确，该选项中是吴某与用人单位因订立、履行、变更、解除和终止劳动合同发生的争议，故\n属于劳动争议。\nB项正确，该选项中用人单位没有按约定给付吴某的销售业绩提成属于因劳动报酬、工伤医疗费、\n经济补偿或者赔偿金等发生的争议，故属于劳动争议。\nC项错误，该项中的升职不属于劳动争议的范围。\nD项正确，该选项中吴某因经常迟到、旷工被公司解除劳动合同，属于因除名、辞退和辞职、离职发生\n的争议，故属于劳动争议。\n本题为选非题，故正确答案为C。", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_19", "type": "judge", "section": "四、判断题", "no": 19, "stem": "国家公职人员就是指国家公务员。", "opts": {}, "ans": "D", "exp": "本题考查刑法。\nA项错误，根据《中华人民共和国刑法》第四百一十一条规定：“海关工作人员徇私舞弊，放纵走\n私，情节严重的，处五年以下有期徒刑或者拘役；情节特别严重的，处五年以上有期徒刑。”题干中贾\n某是交警，故不构成放纵走私罪。\nB、C项错误，根据《中华人民共和国刑法》第三百八十五条规定：“国家工作人员利用职务上的便\n利，索取他人财物的，或者非法收受他人财物，为他人谋取利益的，是受贿罪。国家工作人员在经济\n往来中，违反国家规定，收受各种名义的回扣、手续费，归个人所有的，以受贿论处。”题干中的贾某\n收受他人财物为他人谋取利益，符合受贿罪的构成要件。根据《中华人民共和国刑法》第四百零二条\n规定：“行政执法人员徇私舞弊，对依法应当移交司法机关追究刑事责任的不移交，情节严重的，处三\n年以下有期徒刑或者拘役；造成严重后果的，处三年以上七年以下有期徒刑。”贾某在受贿后，以行政\n处罚代替了刑事处罚，构成了徇私舞弊不移交刑事案件罪，B、C项的罪名均正确但不全面。\nD项正确，根据最高人民法院、最高人民检察院《关于办理贪污贿赂刑事案件适用法律若干问题的解\n释》第十七条规定：“国家工作人员利用职务上的便利，收受他人财物，为他人谋取利益，同时构成受\n贿罪和刑法分则第三章第三节、第九章规定的渎职犯罪的，除刑法另有规定外，以受贿罪和渎职犯罪\n数罪并罚。”贾某同时构成了受贿罪和刑法分则第九章规定的渎职犯罪（徇私舞弊不移交刑事案件\n罪），故应实行数罪并罚。\n故正确答案为D。", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "gj_2018年四川雅安事业单_20", "type": "judge", "section": "四、判断题", "no": 20, "stem": "行政文化随社会行政实践的发展而发展，不同历史时期的行政实践都有与其相适应的行政文化，但相同时期的不同历史条件，会造就相同的行政文化。", "opts": {}, "ans": "B", "exp": "本题考查民法。\nA项错误，根据《民法通则》第九十九条第一款规定：“公民享有姓名权，有权决定、使用和依照\n规定改变自己的姓名，禁止他人干涉、盗用、假冒。”题干中是照片，与姓名权无关。\nB项正确，根据《民法通则》第一百零一条规定：“公民、法人享有名誉权，公民的人格尊严受法\n律保护，禁止用侮辱、诽谤等方式损害公民、法人的名誉。”小张的行为属于用侮辱的方式损害小王的\n人格尊严，因此侵犯了他的名誉权。\nC项错误，根据《民法通则》第一百条规定：“公民享有肖像权，未经本人同意，不得以营利为目\n的使用公民的肖像。”题干中小张的目的是发泄自己的不满，而不是营利，故没有侵犯小王的肖像权。\nD项错误，根据《民法通则》第九十九条第二款规定：“法人、个体工商户、个人合伙享有名称权。企\n业法人、个体工商户、个人合伙有权使用、依法转让自己的名称。”名称权是法人、非法人组织享有\n的，小王作为自然人不享有名称权。\n故正确答案为B。\n（注意：此解析是按照《民法通则》的相关规定解析，2017年10月1日颁布施行的《民法总则》中并\n没有相关的规定。题目设置的来源是根据《民法通则》的相关规定，因此不用纠结此题的解释。）", "module": "法律", "module_src": "原书解析", "source": "2018年四川雅安事业单位考试《公共基础知识》真题", "ans_src": "原解析", "chart": [], "material": ""}], "id": "gj84", "title": "2018年四川雅安事业单位考试《公共基础知识》真题"};
+var state = {i:0, ans:{}, submitted:false, left:90*60};
+function optsOf(q){
+  var ks=Object.keys(q.opts).sort();
+  if(ks.length) return ks.map(k=>({k:k,v:q.opts[k]}));
+  // 判断题：√ / ×
+  return [{k:'√',v:'正确'},{k:'×',v:'错误'}];
+}
+function render(){
+  if(state.submitted){renderResult();return;}
+  var q=PAPER.questions[state.i];
+  var mat='';
+  if(q.material) mat+='<div class="mat"><b>资料：</b>'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){mat+='<div class="mat"><img src="../imgs/'+f+'"></div>';});
+  var h=mat+'<div class="stem">'+esc(q.stem)+'</div><div class="opts">';
+  optsOf(q).forEach(function(o,i){
+    var sel=state.ans[q.id]===o.k;
+    h+='<div class="opt'+(sel?' sel':'')+'" data-k="'+o.k+'"><span class="k">'+String.fromCharCode(65+i)+'.</span><span>'+esc(o.v)+'</span></div>';
+  });
+  h+='</div><div class="foot"><button id="prev">上一题</button><button id="submit" class="submit">交卷</button>'+
+     (state.i===PAPER.questions.length-1?'<button id="next">完成</button>':'<button id="next">下一题 →</button>')+'</div>';
+  document.getElementById('card').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){
+    state.ans[q.id]=el.dataset.k; save(); render();
+  };});
+  document.getElementById('prev').onclick=function(){if(state.i>0){state.i--;render();}};
+  document.getElementById('next').onclick=function(){if(state.i<PAPER.questions.length-1){state.i++;render();}};
+  document.getElementById('submit').onclick=function(){state.submitted=true;render();};
+  renderJump();
+}
+function renderJump(){
+  var h='';
+  PAPER.questions.forEach(function(q,i){
+    var cls=(state.ans[q.id]?' done':'')+(i===state.i?' cur':'');
+    h+='<button class="'+cls+'" data-i="'+i+'">'+(i+1)+'</button>';
+  });
+  var j=document.getElementById('jump'); j.innerHTML=h;
+  j.querySelectorAll('button').forEach(function(b){b.onclick=function(){state.i=+b.dataset.i;render();};});
+  document.getElementById('answered').textContent='已答 '+Object.keys(state.ans).length;
+}
+function renderResult(){
+  var right=0, rows='';
+  PAPER.questions.forEach(function(q,i){
+    var ok=state.ans[q.id]===q.ans;
+    // 错题本：做错收录（含题目快照），做对移出
+    if(state.ans[q.id]){ if(ok) WrongBook.remove(q.id); else WrongBook.add(q, state.ans[q.id]); }
+    if(ok)right++;
+    rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.stem.slice(0,60))+'</div>'+
+      '<div class="a">你的答案：<b class="'+(ok?'ok':'no')+'">'+(state.ans[q.id]||'未答')+'</b>　正确答案：<b>'+esc(q.ans||'—')+'</b>'+
+      (q.exp?'<br>解析：'+esc(q.exp.slice(0,150)):'')+'</div></div>';
+  });
+  document.getElementById('card').style.display='none';
+  var r=document.getElementById('res'); r.className='res show';
+  r.innerHTML='<div class="score"><div class="n">'+right+' / '+PAPER.questions.length+'</div><div class="l">答对题数 · 正确率 '+Math.round(right/PAPER.questions.length*100)+'%</div></div>'+
+    '<div class="review"><h3>逐题解析</h3>'+rows+'</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('sy_exam_1',JSON.stringify(state.ans));}catch(e){}}
+document.getElementById('ptitle').textContent=PAPER.title;
+document.getElementById('total').textContent=PAPER.questions.length;
+setInterval(function(){
+  if(state.submitted)return;
+  state.left--;
+  var m=Math.floor(state.left/60),s=state.left%60;
+  document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(state.left<=0){state.submitted=true;render();}
+},1000);
+render();
+</script>
+</body>
+</html>

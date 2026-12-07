@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题 · 考试模式</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--txt:#1f2329;--sub:#646a73;--line:#e4e6eb;--blue:#3370ff;--green:#34c724;--red:#f54a45;--amber:#ff8800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hd h1{font-size:18px;margin:0;font-weight:600}
+.badge{font-size:12px;color:#fff;background:var(--amber);padding:3px 9px;border-radius:10px}
+.title{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.title h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.timer{font-size:20px;color:var(--blue);font-weight:600}
+.instr{font-size:13px;color:var(--sub);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jump button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-size:13px}
+.jump button.done{background:#e8f1ff;border-color:var(--blue);color:var(--blue)}
+.jump button.cur{border:2px solid var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.mat{background:#f8f9fb;border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#333}
+.mat img{max-width:100%;height:auto;display:block;margin:6px 0;border-radius:4px}
+.stem{font-size:16px;line-height:1.8;margin:0 0 16px;white-space:pre-wrap}
+.opts{display:grid;gap:9px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt.sel{border-color:var(--blue);background:#f0f5ff}
+.opt .k{font-weight:600;color:var(--sub);min-width:20px}
+.foot{display:flex;justify-content:space-between;margin-top:18px}
+.foot button{border:1px solid var(--line);background:var(--card);padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.foot .submit{background:var(--red);color:#fff;border-color:var(--red)}
+.res{background:var(--card);border-radius:12px;padding:24px;display:none}
+.res.show{display:block}
+.score{text-align:center;padding:16px 0}
+.score .n{font-size:48px;font-weight:600;color:var(--blue)}
+.score .l{color:var(--sub);font-size:14px}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--line)}
+.ri .q{font-size:14px;margin-bottom:6px}
+.ri .a{font-size:13px}
+.ok{color:var(--green)}.no{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd"><h1><a href="../index.html" style="color:inherit;text-decoration:none">事业编题库</a> · 考试模式</h1><span class="badge">真题</span></div>
+<div class="title">
+  <h2 id="ptitle"></h2>
+  <div class="meta"><span>共 <b id="total"></b> 题</span><span>剩余时间 <span class="timer" id="timer">90:00</span></span><span id="answered">已答 0</span></div>
+  <div class="instr">判断题选 √ / ×，单选选 A–D，简析与案例为多选。计时结束后自动交卷；也可随时点「交卷」。</div>
+</div>
+<div class="jump" id="jump"></div>
+<div class="card" id="card"></div>
+<div class="res" id="res"></div>
+</div>
+<script>
+// 统一错题本：同一站内考试+刷题共用；存题目快照，答对移出
+var WrongBook = (function(){
+  var SITE = 'sy'; // 'sy' | 'gk'
+  var KEY = 'tiku_' + SITE + '_wrong';
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; }
+  }
+  function save(w){ try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){} }
+  // q 必须含 id；存题目快照便于跨模式显示
+  function add(q, picked){
+    var w=load();
+    w[q.id]={ id:q.id, stem:q.stem, opts:q.opts||{}, ans:q.ans, exp:q.exp||'',
+      material:q.material||'', chart:q.chart||[], module:q.module||'', section:q.section||'',
+      source:q.source||'', picked:picked, time:Date.now(), site:SITE };
+    save(w);
+  }
+  function remove(qid){ var w=load(); delete w[qid]; save(w); }
+  function has(qid){ return !!load()[qid]; }
+  function all(){ var w=load(); return Object.keys(w).map(function(k){return w[k];}); }
+  function count(){ return all().length; }
+  return {add:add,remove:remove,has:has,all:all,count:count};
+})();
+
+var PAPER = {"mode": "exam", "paper": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "questions": [{"id": "sy_2018年1月四川省内江_1", "type": "single", "section": "二、多项选择题", "no": 1, "stem": "下列由人民代表大会产生的机关有（    ）。", "opts": {"A": "人民法院", "B": "人民银行", "C": "卫生健康委员会", "D": "人民政治协商会议"}, "ans": "B", "exp": "本题考查法律常识。\n根据《中华人民共和国宪法》第九十八条规定：“地方各级人民代表大会每届任期五年。”\n故正确答案为B。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_2", "type": "single", "section": "二、多项选择题", "no": 2, "stem": "我国香港特别行政区制度的基本内容有（    ）。", "opts": {"A": "特区政府主要官员由中央政府任命", "B": "自行发行货币", "C": "全国人大授权实行高度自治", "D": "实行独立的税收制度"}, "ans": "D", "exp": "本题考查法律常识。\n根据《中华人民共和国宪法》第七十二条规定：“全国人民代表大会代表和全国人民代表大会常务委员\n会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员\n会职权范围内的议案。”\n根据《中华人民共和国宪法》第六十二条规定：“全国人民代表大会行使下列职权：“（一）修改宪法\n······（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；（十一）审查和批准国家的\n预算和预算执行情况的报告······”\n根据《中华人民共和国宪法》第六十七条规定：“全国人民代表大会常务委员会行使下列职权：（一）\n解释宪法，监督宪法的实施······（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发\n展计划、国家预算在执行过程中所必须作的部分调整方案······”\n因此，社会发展计划、国家预决算报告等涉及国家重大事项的议案由全国人民代表大会提出。\n故正确答案为D。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_3", "type": "single", "section": "二、多项选择题", "no": 3, "stem": "根据我国劳动合同法的规定，劳动者和用人单位之间订立的劳动合同应遵循的基本原则有（    ）。", "opts": {"A": "平等自愿原则", "B": "自主公开原则", "C": "协商一致原则", "D": "诚实信用原则"}, "ans": "A", "exp": "本题考查法律常识。\n根据《中华人民共和国民法总则》第十三条规定：“自然人从出生时起到死亡时止，具有民事权利能\n力，依法享有民事权利，承担民事义务。”因此，公民的民事权利能力始于出生。\n故正确答案为A。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_4", "type": "single", "section": "二、多项选择题", "no": 4, "stem": "下列属于民事责任承担的方式有（    ）。", "opts": {"A": "返还财产", "B": "恢复原状", "C": "支付违约金", "D": "赔礼道歉"}, "ans": "C", "exp": "本题考查法律常识。\n根据《中华人民共和国著作权法》第四十三条第二款规定：“广播电台、电视台播放他人已发表的作\n品，可以不经著作权人许可，但应当支付报酬。”\n故正确答案为C。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_5", "type": "single", "section": "二、多项选择题", "no": 5, "stem": "社会公德的基本行为准则有（    ）。", "opts": {"A": "团结友善", "B": "文明礼貌", "C": "爱护公物", "D": "遵纪守法"}, "ans": "B", "exp": "本题考查法律常识。\nA项错误，根据《中华人民共和国刑法》第二十一条第一款的规定，紧急避险是指为了使国家、公共利\n益、本人或者他人的人身、财产和其他权利免受正在发生的危险，不得已而采取的损害较小的另一方\n的合法利益，以保护较大的合法利益的行为。\nB项正确，根据《中华人民共和国刑法》第二十条第一款规定：“为了使国家、公共利益、本人或者他\n人的人身、财产和其他权利免受正在进行的不法侵害，而采取的制止不法侵害的行为，对不法侵害人\n造成损害的，属于正当防卫，不负刑事责任。”题干中，陈某与甲某进行搏斗的目的是为了使他人的人\n身、财产和其他权利免受甲某的不法侵害，故陈某的行为属于正当防卫。\nC项错误，根据《中华人民共和国刑法》第二十条第三款规定：“对正在进行行凶、杀人、抢劫、强\n奸、绑架以及其他严重危及人身安全的暴力犯罪，采取防卫行为，造成不法侵害人伤亡的，不属于防\n卫过当，不负刑事责任。”因此，陈某的行为不属于防卫过当。\nD项错误，根据《中华人民共和国刑法》第十四条第一款规定：“明知自己的行为会发生危害社会的结\n果，并且希望或者放任这种结果发生，因而构成犯罪的，是故意犯罪。”\n故正确答案为B。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_6", "type": "single", "section": "二、多项选择题", "no": 6, "stem": "加强邻里团结，建立良好的邻里关系，着重要做到（    ）。", "opts": {"A": "互尊", "B": "互助", "C": "互让", "D": "互谅"}, "ans": "C", "exp": "本题考查法律常识。\n根据《中华人民共和国劳动争议调解仲裁法》第五条规定：“发生劳动争议，当事人不愿协商、协商不\n成或者达成和解协议后不履行的，可以向调解组织申请调解；不愿调解、调解不成或者达成调解协议\n后不履行的，可以向劳动争议仲裁委员会申请仲裁；对仲裁裁决不服的，除本法另有规定的除外，可\n以向人民法院提起诉讼。”因此，处理劳动争议的最终程序是向人民法院提起诉讼。\n故正确答案为C。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_7", "type": "single", "section": "二、多项选择题", "no": 7, "stem": "公文的标题由（    ）组成。", "opts": {"A": "主送机关名称", "B": "事由", "C": "发文机关名称", "D": "文种"}, "ans": "D", "exp": "本题考查政治常识。\n根据我国现阶段经济社会生活和人们思想道德的实际，可将集体主义分为三个层次的道德要求：一是\n无私奉献、一心为公，这是集体主义的最高层次，是共产党员、先进分子应努力达到的道德目标。二\n是先公后私、先人后己，这是已经具有较高社会主义道德觉悟的人能够达到的要求。三是顾全大局、\n遵纪守法、热爱祖国、诚实劳动，这是对公民最基本的道德要求。\n故正确答案为D。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_8", "type": "single", "section": "二、多项选择题", "no": 8, "stem": "下列事项适用通报的有（    ）。", "opts": {"A": "批评错误", "B": "表彰先进", "C": "汇报工作", "D": "传达重要精神"}, "ans": "D", "exp": "本题考查政治常识。\n爱岗敬业、诚实守信、办事公道、服务群众和奉献社会是职业生活中的基本道德规范。\nA项错误，服务群众是为人民服务的道德核心在职业道德中的具体体现，是职业道德要求的目标指向的\n最终归宿，是国家机关工作人员和各个服务行业工作人员必须遵守的道德规范。\nB项错误，诚实守信是职业生活的基本规范，是职业在社会中生存和发展的基石。\nC项错误，爱岗敬业是职业道德的核心和基础，是社会主义主人翁精神的表现。\nD项正确，办事公道是处理职业内外关系的重要行为准则，是一切行业、岗位必须遵守的职业道德。\n故正确答案为D。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_9", "type": "single", "section": "二、多项选择题", "no": 9, "stem": "事业单位按社会功能进行分类，可将事业单位划分为（    ）。三、情景模拟题。根据给出的情境材料做出分析，按照提问选择正确答案。每题所设选项中至少有一个正确答案，多选、少选、错选或不选均不得分。（一）某县人民政府拟用请示给该县国土资源局，批准关于城市建设用地征地补偿安置方案的公告。", "opts": {"A": "全额拨款单位", "B": "行政支持类事业单位", "C": "自收自支事业单位", "D": "生产经营类事业单位"}, "ans": "B", "exp": "本题考查政治常识。\nA项错误，勤俭持家是中华民族的美德，但不是我国的基本国策。\nB项正确，男女平等是我们国家的基本国策，是我国社会主义制度优越性的重要表现，也是社会主义家\n庭美德的一项基本要求。男女平等是指在家庭生活的各个方面，女子和男子人格独立、地位平等，享\n有同等的权利，负有同等的义务。\nC项错误，尊老爱幼是中华民族的传统美德，但不是我国的基本国策。\nD项错误，夫妻和睦不是我国的基本国策。\n故正确答案为B。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_10", "type": "single", "section": "二、多项选择题", "no": 10, "stem": "以上说法是否正确？（    ）", "opts": {}, "ans": "B", "exp": "本题考查地理国情。\n中国陆地边界长达2.28万公里，东邻朝鲜，北邻蒙古，东北邻俄罗斯，西北邻哈萨克斯坦、吉尔吉斯\n斯坦、塔吉克斯坦，西和西南与阿富汗、巴基斯坦、印度、尼泊尔、不丹等国家接壤，南与缅甸、老\n挝、越南相连。东部和东南部同韩国、日本、菲律宾、文莱、马来西亚、印度尼西亚隔海相望。\n故正确答案为B。", "exp_placeholder": false, "module": "国情省情", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_11", "type": "single", "section": "二、多项选择题", "no": 11, "stem": "为什么？（    ）（二）郭某是国家杰出专业技术人才荣誉称号获得者，且是同行公认的省内一流人才。根据《四川省事业单位岗位设置管理实施意见》的规定，郭某具有任职专业技术一级岗位的资格。", "opts": {"A": "县人民政府是上级单位", "B": "县国土资源局是上级单位", "C": "平行单位之间联系工作应用议案", "D": "县人民政府和国土资源局是不相隶属关系"}, "ans": "D", "exp": "本题考查地理国情。\n四川地质构造复杂，成矿条件有利，矿产种类齐全，全省矿产资源供应能力较强，是西部乃至全国的\n矿物原材料生产加工大省。四川省具有查明资源储量的矿种92种（亚矿种123种），有33种矿产排位\n进入全国同类矿产查明资源储量的前三位，天然气、钒、钛、二氧化碳气、锂矿（Li20）等共14种矿\n产在全国查明资源储量中排第一位，铁矿、铂族金属、稀土矿（稀土氧化物）等10种矿产在全国查明\n资源储量中排第二位。\n故正确答案为D。\n注：题干数据过时，解析数据来源于四川政府网—《四川年鉴》2018卷，已探明有工业储量的矿种为\n92种。\n【出处】四川省人民政府—四川概况—矿产\nhttp://www.sc.gov.cn/10462/10778/10876/2019/6/25/a84868bb8efb4bc8a5fca4c54bbd0c38.shtml", "exp_placeholder": false, "module": "国情省情", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_12", "type": "single", "section": "二、多项选择题", "no": 12, "stem": "以上说法是否正确？（    ）", "opts": {}, "ans": "C", "exp": "本题考查地理国情。\n四川是一个多民族的省份，有56个民族，其中少数民族55个，世居的少数民族有彝、藏、羌、苗、\n回、蒙古、傈僳、满、纳西、土家、白、布依、傣、壮等14个民族。四川是全国最大的彝族聚居区，\n第二大藏区和唯一的羌族聚居区。\n故正确答案为C。", "exp_placeholder": false, "module": "国情省情", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_13", "type": "single", "section": "二、多项选择题", "no": 13, "stem": "为什么？（    ）（三）魏某意图抢劫，他得知邻居余某会开车，就怂恿教唆余某与他一起抢劫。几天后，魏某看好目标后又找来身材高大的王某，密谋抢劫计划。魏某让余某负责望风，王某尾随一妇女身后，在她准备上车时，魏某从后面捂住妇女的嘴巴，王某迅速为其戴上黑色头套，和魏某将该妇女拖到车后座。由于余某害怕被发现，趁魏某和王某捆绑妇女时，余某趁机逃跑了。魏某拔出车钥匙后，将车开到一地，把妇女扔下后，和王某将赃车销售。被捕后，王某主动交代罪行，指认了抢劫地点，配合公安人员追回了赃车，挽回损失60余万元，并主动向公安人员交代了前一段时间曾盗窃电动车的罪行。", "opts": {"A": "具有中国科学院院士职务的人可以任职专业技术一级岗位", "B": "专业技术一级岗位的任职国家实行总量控制和管理", "C": "国家杰出专业技术人才荣誉称号获得者默认为专业技术一级岗位", "D": "专业技术一级岗位的任职资格是四川省学术和技术的带头人"}, "ans": "A", "exp": "本题考查公文写作与处理。\n根据《党政机关公文处理工作条例》第九条第五项规定：“发文字号。由发文机关代字、年份、发文顺\n序号组成。联合行文时，使用主办机关的发文字号。”故B、C、D项正确，A项错误。\n本题为选非题，故正确答案为A。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_14", "type": "single", "section": "二、多项选择题", "no": 14, "stem": "根据上述材料，下列说法正确的是（    ）。", "opts": {"A": "魏某、王某是主犯", "B": "魏某、王某是教唆犯", "C": "魏某是胁从犯", "D": "王某是从犯"}, "ans": "C", "exp": "本题考查公文写作与处理。\n《党政机关公文格式》（GB/T9704-2012）第7.3.3规定：“公文首页必须显示正文。一般用3号仿宋体\n字，编排于主送机关名称下一行，每个自然段左空二字，回行顶格。文中结构层次序数依次可以\n用“一、”“（一）”“1.”“（1）”标注；一般第一层用黑体字、第二层用楷体字、第三层和第四层用仿宋体\n字标注。”\n故正确答案为C。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_15", "type": "single", "section": "二、多项选择题", "no": 15, "stem": "根据上述材料，余某的行为属于（    ）。", "opts": {"A": "犯罪中止", "B": "犯罪未遂", "C": "犯罪预备", "D": "犯罪既遂"}, "ans": "B", "exp": "本题考查公文写作与处理。\nA项错误，《党政机关公文处理工作条例》第八条规定：“（八）通知。适用于发布、传达要求下级机\n关执行和有关单位周知或者执行的事项，批转、转发公文。”\nB项正确，《党政机关公文处理工作条例》第八条规定：“（二）决定。适用于对重要事项作出决策和\n部署、奖惩有关单位和人员、变更或者撤销下级机关不适当的决定事项。”题干中省政府表彰某市公安\n局，可以用“决定”文种。\nC项错误，《党政机关公文处理工作条例》第八条规定：“（五）公告。适用于向国内外宣布重要事项\n或者法定事项。”\nD项错误，《党政机关公文处理工作条例》第八条规定“（六）通告。适用于在一定范围内公布应当遵\n守或者周知的事项。”\n故正确答案为B。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_16", "type": "single", "section": "二、多项选择题", "no": 16, "stem": "根据上述材料，对王某到案后的行为分析，正确的有（    ）。（四）2016年3月，朱某应聘某科技有限公司部门经理一职，双方签订了三年的劳动合同，该用人单位与朱某约定的试用期是六个月。2016年7月4日，朱某因个人工作失误，直接造成公司重大经济损失10万余元，该公司随即解除了与朱某的劳动合同，朱某要求该公司支付其解除劳动合同的经济补偿金，公司拒绝，于是朱某向该市劳动争议仲裁委员会申请仲裁。", "opts": {"A": "主动指认抢劫地点是立功行为", "B": "到案后，王某能主动交代公安机关未掌握的其他犯罪活动，以自首论", "C": "王某主动交代罪行，是自首行为", "D": "王某如实供述自己的罪行，可以免除处罚"}, "ans": "A", "exp": "本题考查法律常识。\nA项正确、C项错误，《事业单位登记管理暂行条例》第二条规定：“本条例所称事业单位，是指国家为\n了社会公益目的，由国家机关举办或者其他组织利用国有资产举办的，从事教育、科技、文化、卫生\n等活动的社会服务组织。事业单位依法举办的营利性经营组织，必须实行独立核算，依照国家有关公\n司、企业等经营组织的法律、法规登记管理。”所以事业单位是利用国有资产举办的社会服务组织，通\n常以社会公益为主要发展取向。\nB项错误，《事业单位登记管理暂行条例》第六条规定：“申请事业单位法人登记，应当具备下列条\n件：······（五）能够独立承担民事责任。”\nD项错误，事业单位以社会公益为目的，以政府职能、公益服务为主要宗旨的一些公益性单位、非公益\n性职能部门，宗旨是为社会服务，主要从事教育、科技、文化、卫生等活动。我国的事业单位中，教\n育事业单位、农林牧水事业单位、卫生事业单位、文化事业单位在数量上名列前茅。所以我国事业单\n位以公益性事业单位为主。\n故正确答案为A。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_17", "type": "single", "section": "二、多项选择题", "no": 17, "stem": "根据上述材料，朱某与该用人单位签订的劳动合同为（    ）。", "opts": {"A": "固定期限劳动合同", "B": "无固定期限劳动合同", "C": "无效劳动合同", "D": "单向劳动合同"}, "ans": "D", "exp": "本题考查法律常识。\n《事业单位人事管理条例》第十二条规定：“事业单位与工作人员订立的聘用合同，期限一般不低于3\n年。”第十三条规定：“初次就业的工作人员与事业单位订立的聘用合同期限3年以上的，试用期为12个\n月。”\n故正确答案为D。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_18", "type": "single", "section": "二、多项选择题", "no": 18, "stem": "根据上述材料，以下说法正确的是（    ）。", "opts": {"A": "朱某无权得到劳动合同经济补偿金", "B": "该用人单位有权要求赔偿经济损失", "C": "该用人单位应提前一个月以书面的形式通知朱某，方可解除劳动合同", "D": "劳动合同期限三年及以上的试用期不得超过三个月"}, "ans": "C", "exp": "本题考查法律常识。\n根据《<事业单位岗位设置管理试行办法>实施意见》的规定：“事业单位现行的部级正职、部级副职、\n厅级正职、厅级副职、处级正职、处级副职、科级正职、科级副职、科员、办事员依次分别对应管理\n岗位一到十级职员岗位。”事业单位管理岗位九级职员岗位对应的是科员。\n故正确答案为C。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_19", "type": "single", "section": "二、多项选择题", "no": 19, "stem": "发生劳动争议时，当事人申请调解的调解组织有（    ）。", "opts": {"A": "县级人民政府", "B": "市人民法院", "C": "劳动和社会保障局", "D": "企业劳动争议调解委员会"}, "ans": "B", "exp": "本题考查科技常识。\n能源按照产生分类有一次能源和二次能源。一次能源即天然能源，是指自然界现成存在、并可直接取\n得而不改变其基本形态的能源，如煤炭、石油、天然气、水能、生物质能、地热能、风能、太阳能\n等。二次能源是指由一次能源直接或间接转换成其他种类和形式的能量资源，例如：电力、煤气、汽\n油、柴油、焦炭、激光和沼气等。\nA、C、D项错误，水能、太阳能、潮汐能都是自然界现成存在、并可直接取得而不改变其基本形态的\n能源，属于一次能源。\nB项正确，电能来自其他形式的能量转换，属于二次能源。\n故正确答案为B。", "exp_placeholder": false, "module": "科技文化", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_20", "type": "judge", "section": "四、判断题", "no": 20, "stem": "作为国家制定的社会规范，法具有指引、评价、预测、教育和强制的规范作用。", "opts": {}, "ans": "C", "exp": "本题考查人文常识。\nA项错误，《神农本草经》又称《本草经》或《本经》，是中医四大经典著作之一，是中国现存最早的\n药物学专著。《神农本草经》记载了365种药物的疗效，多数真实可靠，至今仍是临床常用药。\nB项错误，《甘石星经》是我国也是世界上最早的天文学著作。甘德著《天文星占》，石申著《天\n文》，合称《甘石星经》，大致成书于战国时期。\nC项正确，《本草纲目》，本草著作，52卷。明代李时珍撰于嘉靖三十一年（1552年）至万历六年\n（1578年），稿凡三易。《本草纲目》是一部集16世纪以前中国本草学大成的著作，是我国医药宝库\n中的一份珍贵遗产，其对植物的科学分类，是对16世纪以前中医药学的系统总结，被誉为“东方药物巨\n典”。\nD项错误，《黄帝内经》分《灵枢》、《素问》两部分，是中国最早的一部医学理论著作，传统医学四\n大经典著作之一。《黄帝内经》奠定了人体生理、病理、诊断以及治疗的认识基础，是中国影响极大\n的一部医学著作，被称为医之始祖。\n故正确答案为C。", "exp_placeholder": false, "module": "科技文化", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_21", "type": "judge", "section": "四、判断题", "no": 21, "stem": "我国全国人民代表大会及其常务委员会制定、颁布的规范性法律文件的法律效力高于宪法。", "opts": {}, "ans": "A", "exp": "本题考查政治常识。\n《中共中央关于制定国民经济和社会发展第十一个五年规划的建议》提出建设社会主义新农村的总要\n求为生产发展、生活宽裕、乡风文明、村容整洁、管理民主。\nA项正确，生产发展是新农村建设的中心环节，是实现其他目标的物质基础。\nB项错误，生活宽裕是新农村建设的目的，也是衡量我们工作的基本尺度。\nC项错误，乡风文明是农民素质的反映，体现农村精神文明建设的要求。\nD项错误，管理民主是新农村建设的政治保证，显示了对农民群众政治权利的尊重和维护。\n故正确答案为A。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_22", "type": "judge", "section": "四、判断题", "no": 22, "stem": "17岁的李某在鞋厂做临时工，每月1200元的收入为其主要生活来源，则李某应被视为具有完全民事行为能力人。", "opts": {}, "ans": "B", "exp": "本题考查政治常识。\n为期两天的二十国集团（G20）第十二次领导人峰会于2017年7月7日至8日在德国汉堡举行。本届G20\n峰会以“塑造联动世界”为主题，围绕“确保经济稳定性、改善可持续性、负责任地发展”三大支柱性议题\n展开，传承了2016年杭州峰会“构建创新、活力、联动、包容的世界经济”这一共识，“塑造联动世界”这\n一主题也再次展现了国际社会对推动全球化进程的期许。\n故正确答案为B。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_23", "type": "judge", "section": "四、判断题", "no": 23, "stem": "根据我国专利法的规定，我国对发明专利权的保护期是10年。", "opts": {}, "ans": "B", "exp": "本题考查政治常识。\n2017年9月3日，国家主席习近平在厦门国际会展中心出席金砖国家工商论坛开幕式，并发表题为《共\n同开创金砖合作第二个“金色十年”》的主旨演讲，强调金砖国家要共同开创金砖合作第二个“金色十\n年”，让合作成果惠及五国人民，让世界和平与发展的福祉惠及各国民众。\n故正确答案为B。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_24", "type": "judge", "section": "四、判断题", "no": 24, "stem": "在我国，烟草制品必须使用注册商标。", "opts": {}, "ans": "B", "exp": "本题考查政治常识。\n2017年11月1日，联合国教科文组织在法国巴黎宣布，长沙市正式加入2017全球“创意城市网络”，成为\n中国首个获评世界“媒体艺术之都”称号的城市。“创意城市网络”是联合国教科文组织于2004年10月推出\n的重大文化旗舰项目，致力于发挥全球创意产业对城市可持续发展的推动作用，促进世界城市之间的\n交流合作。\n故正确答案为B。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_25", "type": "judge", "section": "四、判断题", "no": 25, "stem": "根据我国继承法的规定，遗嘱的形式不包括口头遗嘱。", "opts": {}, "ans": "C", "exp": "本题考查政治常识。\n2017年12月24日上午，由中国航空工业集团公司（简称航空工业）自主研发的我国第一款大型水陆两\n栖飞机——AG600“鲲龙”在广东珠海金湾机场成功完成陆上首飞。AG600飞机是我国为满足森林灭火\n和水上救援的迫切需要，首次研制的大型特种用途民用飞机，是国家应急救援体系建设急需的重大航\n空装备。它的成功首飞，对提升国产民机产品供给能力和水平，有效促进我国应急救援航空装备体系\n建设的跨越式发展，对助推“一带一路”倡议、国民经济发展、海洋强国建设都具有重大意义。\n故正确答案为C。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_26", "type": "judge", "section": "四、判断题", "no": 26, "stem": "根据我国劳动法的规定，劳动者享受的社会保险金必须按时足额支付。", "opts": {}, "ans": "ABC", "exp": "本题考查法律常识。\nA、B、C项正确，根据《宪法》第三条规定：“全国人民代表大会和地方各级人民代表大会都由民主选\n举产生，对人民负责，受人民监督。国家行政机关、监察机关、审判机关、检察机关都由人民代表大\n会产生，对它负责，受它监督。”人民法院是审判机关；中国人民银行是国务院的组成部门之一，属于\n行政机关；卫生健康委员会属于行政机关。它们都由人民代表大会产生，对它负责，受它监督。\nD项错误，根据《中国人民政治协商会议章程》，中国人民政治协商会议是中国人民爱国统一战线的组\n织，是中国共产党领导的多党合作和政治协商的重要机构，是社会主义协商民主的重要渠道和专门协\n商机构。其不由人民代表大会产生。\n故正确答案为ABC。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_27", "type": "judge", "section": "四、判断题", "no": 27, "stem": "朱某为国家工作人员，利用公款8万元用于个人炒股，且超过6个月未还。朱某的行为构成挪用公款罪。", "opts": {}, "ans": "ABCD", "exp": "本题考查法律常识。\nA项正确，根据《中华人民共和国香港特别行政区基本法》第十五条规定：“中央人民政府依照本法第\n四章的规定任命香港特别行政区行政长官和行政机关的主要官员。”\nB项正确，根据《中华人民共和国香港特别行政区基本法》第一百一十一条规定：“港元为香港特别行\n政区法定货币，继续流通。港币的发行权属于香港特别行政区政府。”\nC项正确，根据《中华人民共和国香港特别行政区基本法》第二条规定：“全国人民代表大会授权香港\n特别行政区依照本法的规定实行高度自治，享有行政管理权、立法权、独立的司法权和终审权。”\nD项正确，根据《中华人民共和国香港特别行政区基本法》第一百零八条规定：“香港特别行政区实行\n独立的税收制度。香港特别行政区参照原在香港实行的低税政策，自行立法规定税种、税率、税收宽\n免和其他税务事项。”\n故正确答案为ABCD。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_28", "type": "judge", "section": "四、判断题", "no": 28, "stem": "个人利益服从集体利益是公民道德建设的最高表现。", "opts": {}, "ans": "ACD", "exp": "本题考查法律常识。\nA、C、D项正确，B项错误，根据《劳动合同法》第三条规定：“订立劳动合同，应当遵循合法、公\n平、平等自愿、协商一致、诚实信用的原则。”\n故正确答案为ACD。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_29", "type": "judge", "section": "四、判断题", "no": 29, "stem": "公民道德建设的基本要求是爱祖国、爱人民、爱团结、爱科学和爱社会主义。", "opts": {}, "ans": "ABCD", "exp": "本题考查法律常识。\n根据《民法总则》第一百七十九条规定：“承担民事责任的方式主要有：（一）停止侵害；（二）排除\n妨碍；（三）消除危险；（四）返还财产；（五）恢复原状；（六）修理、重作、更换；（七）继续\n履行；（八）赔偿损失；（九）支付违约金；（十）消除影响、恢复名誉；（十一）赔礼道歉。法律\n规定惩罚性赔偿的，依照其规定。本条规定的承担民事责任的方式，可以单独适用，也可以合并适\n用。”\n故正确答案为ABCD。", "exp_placeholder": false, "module": "法律", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_30", "type": "judge", "section": "四、判断题", "no": 30, "stem": "明礼诚信主要是对公民个人提出的道德要求。", "opts": {}, "ans": "BCD", "exp": "本题考查政治。\n《新时代公民道德建设实施纲要》规定：“要把社会公德、职业道德、家庭美德、个人品德建设作为着\n力点。推动践行以文明礼貌、助人为乐、爱护公物、保护环境、遵纪守法为主要内容的社会公德，鼓\n励人们在社会上做一个好公民。”\n故正确答案为BCD。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_31", "type": "judge", "section": "四、判断题", "no": 31, "stem": "我国地势西高东低，地势的第一阶梯是青藏高原。", "opts": {}, "ans": "ABCD", "exp": "本题考查政治。\n加强邻里团结，建立良好的邻里关系，着重要做到“四互”：互尊、互助、互让、互谅。\n互尊，就是要尊重邻居的人格，尊重邻居的生活方式和生活习惯，切忌搬弄是非；互助，就是要视邻\n里的事情如自己的事情，视邻里的困难为自己的困难，积极主动地为邻居做好事；互让，是指邻里之\n间发生矛盾，双方都不必斤斤计较，要讲风格、讲谦让，退一步“海阔天空”；互谅，就是要了解邻居的\n生活习惯，理解邻居的职业，谅解邻居的苦衷。\n故正确答案为ABCD。", "exp_placeholder": false, "module": "政治理论", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_32", "type": "judge", "section": "四、判断题", "no": 32, "stem": "坚持以经济建设为中心是由我国社会主义初级阶段的国情决定的。", "opts": {}, "ans": "BCD", "exp": "本题考查公文写作与处理。\nA项错误，根据《党政机关公文处理工作条例》第九条规定：“公文一般由份号、密级和保密期限、紧\n急程度、发文机关标志、发文字号、签发人、标题、主送机关、正文、附件说明、发文机关署名、成\n文日期、印章、附注、附件、抄送机关、印发机关和印发日期、页码等组成。”主送机关名称与标题一\n样，是公文主体的组成部分。\nB、C、D项正确，根据《党政机关公文处理工作条例》第九条第七项规定：“（七）标题。由发文机关\n名称、事由和文种组成。”\n故正确答案为BCD。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_33", "type": "judge", "section": "四、判断题", "no": 33, "stem": "四川大熊猫栖息地作为世界自然遗产已列入《世界遗产名录》。", "opts": {}, "ans": "ABD", "exp": "本题考查公文写作与处理。\nA、B、D项正确，根据《党政机关公文处理工作条例》第九条第九项规定：“（九）通报。适用于表彰\n先进、批评错误、传达重要精神和告知重要情况。”\nC项错误，根据《党政机关公文处理工作条例》第九条第十项规定：“（十）报告。适用于向上级机关\n汇报工作、反映情况，回复上级机关的询问。”\n故正确答案为ABD。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_34", "type": "judge", "section": "四、判断题", "no": 34, "stem": "公文发文办理的程序包括承办、复核、传阅和答复四个步骤。", "opts": {}, "ans": "BD", "exp": "本题考查管理学。\n事业单位按社会功能可以分为：承担行政职能、从事生产经营活动和从事公益服务三个类别。根据经\n费来源不同，将事业单位划分为自收自支事业单位、全额拨款事业单位和差额拨款事业单位。\nA项错误，全额拨款事业单位的事业经费全部由国家预算拨款。因此不是按照社会功能分类的。\nB项正确，行政支持类事业单位，是指从事行政决策、行政执行、行政监督等行政管理工作的事业单\n位。改革要求，对承担行政职能的事业单位，逐步将其行政职能划归行政机构或转为行政机构。\nC项错误，自收自支事业单位的经费不需要地方财政直接拨款，自负盈亏。因此不是按照社会功能分类\n的。\nD项正确，生产经营类的事业单位，是指为社会提供有偿服务获得收入的自收自支单位，按企业模式发\n展，参与社会竞争，自负盈亏，国家财政不再负担人头经费。改革要求，对从事生产经营活动的事业\n单位，逐步将其转为企业。\n故正确答案为BD。", "exp_placeholder": false, "module": "事业单位常识", "module_src": "大纲归并(自动)", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}, {"id": "sy_2018年1月四川省内江_35", "type": "judge", "section": "四、判断题", "no": 35, "stem": "涉密公文应当根据涉密程度分别标注“绝密”“机密”“秘密”和保密期限。（    ）61函适用于不相隶属机关之间商洽工作、询问和答复问题。（    ）62建立以聘用制为基础的用人制度是事业单位人事制度改革的首要内容。（    ）63具有初级专业技术职称的人员可以采取直接考核的方式进行招聘。（    ）64试用期包含在事业单位聘用合同期限内。（    ）65事业单位工作人员的考核内容包括德、能、勤、绩四个方面，重点考核业务技术水平。（    ）66事业单位工作人员当年年度考核被确定为基本合格的，应予以批评教育。（    ）67我国社会主义市场经济是社会主义条件下的市场经济，其与资本主义市场经济的区别在于，社会主义市场经济坚持按劳分配为主体、多种分配方式并存的分配制度。（    ）68国内生产总值是指一个国家以当年价格计算的一年内所生产的全部最终产品和劳务的市场价值总和。（    ）69造成“谷贱伤农”这种现象的根本原因在于农产品往往是缺乏需求价格弹性的商品。（    ）704G是集3G与WLAN于一体，并能够快速传输数据、高质量视频和图像及其他服务的通信技术。（    ）712017年8月8日，内蒙古自治区成立70周年庆祝大会在内蒙古少数民族群众文化体育运动中心隆重举行。（    ）722017年10月10日，中国科学院国家天文台召开新闻发布会宣布，我国天文望远镜500米口径球面射电望远镜（FAST）经过一年紧张调试首次发现脉冲星。（    ）732017年10月18日，中国共产党第十八次全国人民代表大会在北京人民大会堂召开。（    ）742017年12月3日，第四届世界互联网大会在浙江省乌镇开幕。", "opts": {}, "ans": "×", "exp": "本题考查公文写作与处理。\n请示是“适用于向上级请求指示、批准”的公文，属于上行文。凡是本机关无权、无力决定和解决的事项\n可以向上级请示，而上级则应及时回复。而本题中的县国土资源局为县人民政府的下属职能部门，县\n人民政府批准下级部门的方案不适用请示。\n故表述错误。", "exp_placeholder": false, "module": "公文写作", "module_src": "原书解析", "source": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题", "ans_src": "原解析", "chart": [], "material": ""}], "id": "p15", "title": "2018年1月四川省内江市事业单位公开招聘考试《综合知识》精选题"};
+var state = {i:0, ans:{}, submitted:false, left:90*60};
+function optsOf(q){
+  var ks=Object.keys(q.opts).sort();
+  if(ks.length) return ks.map(k=>({k:k,v:q.opts[k]}));
+  // 判断题：√ / ×
+  return [{k:'√',v:'正确'},{k:'×',v:'错误'}];
+}
+function render(){
+  if(state.submitted){renderResult();return;}
+  var q=PAPER.questions[state.i];
+  var mat='';
+  if(q.material) mat+='<div class="mat"><b>资料：</b>'+esc(q.material)+'</div>';
+  if(q.chart&&q.chart.length) q.chart.forEach(function(f){mat+='<div class="mat"><img src="../imgs/'+f+'"></div>';});
+  var h=mat+'<div class="stem">'+esc(q.stem)+'</div><div class="opts">';
+  optsOf(q).forEach(function(o,i){
+    var sel=state.ans[q.id]===o.k;
+    h+='<div class="opt'+(sel?' sel':'')+'" data-k="'+o.k+'"><span class="k">'+String.fromCharCode(65+i)+'.</span><span>'+esc(o.v)+'</span></div>';
+  });
+  h+='</div><div class="foot"><button id="prev">上一题</button><button id="submit" class="submit">交卷</button>'+
+     (state.i===PAPER.questions.length-1?'<button id="next">完成</button>':'<button id="next">下一题 →</button>')+'</div>';
+  document.getElementById('card').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(function(el){el.onclick=function(){
+    state.ans[q.id]=el.dataset.k; save(); render();
+  };});
+  document.getElementById('prev').onclick=function(){if(state.i>0){state.i--;render();}};
+  document.getElementById('next').onclick=function(){if(state.i<PAPER.questions.length-1){state.i++;render();}};
+  document.getElementById('submit').onclick=function(){state.submitted=true;render();};
+  renderJump();
+}
+function renderJump(){
+  var h='';
+  PAPER.questions.forEach(function(q,i){
+    var cls=(state.ans[q.id]?' done':'')+(i===state.i?' cur':'');
+    h+='<button class="'+cls+'" data-i="'+i+'">'+(i+1)+'</button>';
+  });
+  var j=document.getElementById('jump'); j.innerHTML=h;
+  j.querySelectorAll('button').forEach(function(b){b.onclick=function(){state.i=+b.dataset.i;render();};});
+  document.getElementById('answered').textContent='已答 '+Object.keys(state.ans).length;
+}
+function renderResult(){
+  var right=0, rows='';
+  PAPER.questions.forEach(function(q,i){
+    var ok=state.ans[q.id]===q.ans;
+    // 错题本：做错收录（含题目快照），做对移出
+    if(state.ans[q.id]){ if(ok) WrongBook.remove(q.id); else WrongBook.add(q, state.ans[q.id]); }
+    if(ok)right++;
+    rows+='<div class="ri"><div class="q">'+(i+1)+'. '+esc(q.stem.slice(0,60))+'</div>'+
+      '<div class="a">你的答案：<b class="'+(ok?'ok':'no')+'">'+(state.ans[q.id]||'未答')+'</b>　正确答案：<b>'+esc(q.ans||'—')+'</b>'+
+      (q.exp?'<br>解析：'+esc(q.exp.slice(0,150)):'')+'</div></div>';
+  });
+  document.getElementById('card').style.display='none';
+  var r=document.getElementById('res'); r.className='res show';
+  r.innerHTML='<div class="score"><div class="n">'+right+' / '+PAPER.questions.length+'</div><div class="l">答对题数 · 正确率 '+Math.round(right/PAPER.questions.length*100)+'%</div></div>'+
+    '<div class="review"><h3>逐题解析</h3>'+rows+'</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem('sy_exam_1',JSON.stringify(state.ans));}catch(e){}}
+document.getElementById('ptitle').textContent=PAPER.title;
+document.getElementById('total').textContent=PAPER.questions.length;
+setInterval(function(){
+  if(state.submitted)return;
+  state.left--;
+  var m=Math.floor(state.left/60),s=state.left%60;
+  document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(state.left<=0){state.submitted=true;render();}
+},1000);
+render();
+</script>
+</body>
+</html>

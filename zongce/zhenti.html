@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>综测真题 · 2020.7.25 联考B类</title>
+<style>
+:root{--bg:#e9e5da;--bar:#20242e;--gold:#e8b64c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#26221a;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);color:#e8e4d8;flex:none;flex-wrap:wrap}
+#bar .ttl{font-weight:700;font-size:14px;margin-right:6px}
+#bar button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e8e4d8;border-radius:7px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+#bar button.on{background:var(--gold);color:#201a08;border-color:var(--gold);font-weight:700}
+#bar .pg{margin-left:auto;font-size:13px;color:#bdb8a8}
+#main{flex:1;overflow:auto;display:flex;justify-content:center;padding:14px}
+#main img{max-width:100%;height:auto;box-shadow:0 2px 12px rgba(0,0,0,.15);background:#fff}
+#foot{display:flex;justify-content:center;gap:12px;padding:10px;background:#1a1e26;flex:none}
+#foot button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#e8e4d8;border-radius:8px;padding:8px 20px;font-size:14px;cursor:pointer}
+#foot button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="ttl">综测真题 · 2020.7.25 联考B类</span>
+  <button data-p="zhenti" class="on">题本</button>
+  <button data-p="daan">参考答案与解析</button>
+  <span class="pg" id="pg">1 / 3</span>
+</div>
+<div id="main"><img id="img" src="zhenti/zhenti_01.png" alt="综测真题"></div>
+<div id="foot">
+  <button id="prev">← 上一页</button>
+  <button id="next">下一页 →</button>
+</div>
+<script>
+var META = [{"prefix": "zhenti", "pages": 3}, {"prefix": "daan", "pages": 5}];
+var cur = 'zhenti', page = 1;
+var info = {zhenti:{prefix:'zhenti',pages:0},daan:{prefix:'daan',pages:0}};
+META.forEach(function(m){ info[m.prefix].pages = m.pages; });
+function render(){
+  var p = info[cur].pages;
+  if(page<1) page=1; if(page>p) page=p;
+  document.getElementById('img').src = 'zhenti/'+cur+'_'+String(page).padStart(2,'0')+'.png';
+  document.getElementById('pg').textContent = page+' / '+p;
+  document.getElementById('prev').disabled = page<=1;
+  document.getElementById('next').disabled = page>=p;
+}
+document.querySelectorAll('#bar button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#bar button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    cur=b.dataset.p; page=1; render();
+  };
+});
+document.getElementById('prev').onclick=function(){page--;render();};
+document.getElementById('next').onclick=function(){page++;render();};
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'){page--;render();}
+  if(e.key==='ArrowRight'){page++;render();}
+});
+render();
+</script>
+</body>
+</html>
