@@ -244,31 +244,35 @@
 
 <main>
 
-  <!-- ===== 视图：首页（金句 + 日期卡 + 年度进度） ===== -->
+  <!-- ===== 视图：首页（金句居左 · 入口居右 · 底部数据） ===== -->
   <section class="view" id="view-home">
     <style>
       #quoteTxt em{font-style:normal;color:#f0c463;text-shadow:0 0 26px rgba(217,164,65,.45)}
-      #hmWrap{position:relative;box-sizing:border-box;min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:8vh 24px 30vh}
-      #hmMeta{position:absolute;left:0;right:0;bottom:0;padding:0 40px 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
+      #hmWrap{position:relative;box-sizing:border-box;min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:space-between;gap:5vw;padding:6vh 7vw 30vh}
+      #dataRow{position:absolute;left:0;right:0;bottom:0;padding:0 7vw 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
       #dateBox{min-width:150px;padding:14px 18px;border-radius:14px;border:1px solid rgba(232,182,76,.3);background:linear-gradient(160deg,rgba(24,30,44,.78),rgba(10,14,22,.62));box-shadow:0 10px 30px rgba(0,0,0,.35)}
       #yearBox{min-width:190px;text-align:right}
-      @media (max-width:760px){
-        #hmWrap{padding:10vh 20px 26vh}
-        #hmMeta{padding:0 20px 24px;gap:12px}
+      #hmSide{flex:none;display:flex;flex-direction:column;align-items:center;gap:26px;padding-left:2vw;opacity:0;animation:hmIn .7s ease .25s forwards}
+      @keyframes hmIn{to{opacity:1;transform:translateY(0)}}
+      #hmSide{transform:translateY(8px)}
+      @media (max-width:860px){
+        #hmWrap{flex-direction:column;align-items:flex-start;justify-content:center;gap:34px;padding:10vh 20px 26vh}
+        #hmSide{align-items:flex-start;padding-left:0}
+        #dataRow{padding:0 20px 24px;gap:12px}
         #dateBox{padding:10px 13px;min-width:auto}
         #yearBox{min-width:140px}
         #dDay{font-size:24px !important}
       }
     </style>
     <div id="hmWrap">
-      <div id="quoteBox" style="transition:opacity .5s ease;opacity:1;max-width:1020px;text-align:center">
-        <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(26px,3vw,42px);line-height:1.72;color:#fff;letter-spacing:2px;text-shadow:0 8px 34px rgba(0,0,0,.75),0 0 60px rgba(0,0,0,.5)">把<em>“来不及”</em>换成<em>“现在开始”</em>。</div>
-        <div style="margin:44px 0 0;display:flex;flex-direction:column;align-items:center;gap:30px">
-          <span style="width:52px;height:1px;background:linear-gradient(90deg,rgba(232,182,76,0),rgba(232,182,76,.85),rgba(232,182,76,0))"></span>
-          <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,rgba(217,164,65,.96),rgba(168,116,30,.96));color:#1d1305;border:1px solid rgba(255,222,160,.55);border-radius:999px;padding:13px 40px;font:600 14px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:6px;text-indent:6px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset;transition:transform .2s ease,box-shadow .2s ease" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 14px 38px rgba(0,0,0,.5),0 0 22px rgba(217,164,65,.35)'" onmouseout="this.style.transform='';this.style.boxShadow='0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset'">开始</button>
-        </div>
+      <div id="quoteBox" style="transition:opacity .5s ease;opacity:1;max-width:56vw">
+        <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(26px,2.9vw,40px);line-height:1.72;color:#fff;letter-spacing:2px;text-shadow:0 8px 34px rgba(0,0,0,.8),0 0 60px rgba(0,0,0,.55)">把<em>“来不及”</em>换成<em>“现在开始”</em>。</div>
       </div>
-      <div id="hmMeta">
+      <div id="hmSide">
+        <span style="width:64px;height:1px;background:linear-gradient(90deg,rgba(232,182,76,.9),rgba(232,182,76,0))"></span>
+        <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,rgba(217,164,65,.96),rgba(168,116,30,.96));color:#1d1305;border:1px solid rgba(255,222,160,.55);border-radius:999px;padding:13px 40px;font:600 14px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:6px;text-indent:6px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset;transition:transform .2s ease,box-shadow .2s ease" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">开始</button>
+      </div>
+      <div id="dataRow">
         <div id="dateBox">
           <div id="dDay" style="font-family:'Noto Serif SC',Georgia,serif;font-size:30px;font-weight:700;line-height:1;color:#f0c463;letter-spacing:1px">12.10</div>
           <div style="margin-top:10px;display:flex;gap:10px;align-items:baseline;font-size:12px;letter-spacing:1px">
@@ -279,7 +283,7 @@
         <div id="yearBox">
           <div style="font-size:12px;letter-spacing:1px;color:rgba(238,242,248,.6)">年度进度 <span id="pPct" style="color:#f0c463;font-weight:600">94%</span></div>
           <div style="margin-top:9px;height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pBar" style="height:100%;width:94%;border-radius:99px;background:linear-gradient(90deg,rgba(232,182,76,.3),#e8b64c)"></div></div>
-          <div id="pSub" style="margin-top:9px;font-size:11px;letter-spacing:.6px;color:rgba(238,242,248,.45)">还剩 21 天</div>
+          <div id="pSub" style="margin-top:9px;font-size:11px;letter-spacing:.6px;color:rgba(238,242,248,.45)">还剩 22 天</div>
         </div>
       </div>
     </div>
