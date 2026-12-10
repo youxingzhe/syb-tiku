@@ -244,37 +244,44 @@
 
 <main>
 
-  <!-- ===== 视图：首页（只留一句励志语 + 开始） ===== -->
+  <!-- ===== 视图：首页（一句励志语 + 开始） ===== -->
   <section class="view" id="view-home">
-    <div style="position:relative;z-index:2;min-height:calc(100vh - 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px;padding:0 26px;text-align:center">
-      <div id="quoteBox" style="transition:opacity .45s ease;opacity:1;max-width:900px">
-        <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(22px,2.7vw,36px);line-height:1.7;color:#f3dfae;text-shadow:0 6px 30px rgba(0,0,0,.65);letter-spacing:1px">你今天的努力，是明天挑位置的底气。</div>
-        <div id="quoteWho" style="display:none">— 写给还在灯下的人</div>
+    <style>#quoteTxt em{font-style:normal;color:#f0c463;text-shadow:0 0 26px rgba(217,164,65,.45)}</style>
+    <div style="position:relative;z-index:2;box-sizing:border-box;min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12vh 26px 14vh;text-align:center">
+      <div id="quoteBox" style="transition:opacity .5s ease;opacity:1;max-width:1020px">
+        <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(26px,3vw,42px);line-height:1.72;color:#fff;letter-spacing:2px;text-shadow:0 8px 34px rgba(0,0,0,.75),0 0 60px rgba(0,0,0,.5)">把<em>“来不及”</em>换成<em>“现在开始”</em>。</div>
       </div>
-      <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,#d9a441,#b5812a);color:#1a1206;border:none;border-radius:999px;padding:15px 46px;font:600 15px/1 'Noto Sans SC',sans-serif;letter-spacing:5px;box-shadow:0 12px 34px rgba(181,129,42,.35);transition:transform .18s ease" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">开始</button>
+      <div style="margin:52px 0 0;display:flex;flex-direction:column;align-items:center;gap:34px">
+        <span style="width:56px;height:1px;background:linear-gradient(90deg,rgba(232,182,76,0),rgba(232,182,76,.85),rgba(232,182,76,0))"></span>
+        <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,rgba(217,164,65,.96),rgba(168,116,30,.96));color:#1d1305;border:1px solid rgba(255,222,160,.55);border-radius:999px;padding:13px 40px;font:600 14px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:6px;text-indent:6px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset;transition:transform .2s ease,box-shadow .2s ease" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 14px 38px rgba(0,0,0,.5),0 0 22px rgba(217,164,65,.35)'" onmouseout="this.style.transform='';this.style.boxShadow='0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset'">开始</button>
+      </div>
     </div>
+    
   </section>
   <script>
   (function(){
     var qs=[
-      ["你今天的努力，是明天挑位置的底气。","— 写给还在灯下的人"],
-      ["不必一次跑很远，先别停下来。","— 每天一页也算数"],
-      ["考场上没有奇迹，只有熟练。","— 真题刷三遍的人最安静"],
-      ["看不清终点的时候，就看着脚下这一步。","— 一步一步，也算前进"],
-      ["有人比你早开始，但没人能替你走完。","— 路是自己的"],
-      ["把\u201c来不及\u201d换成\u201c现在开始\u201d。","— 现在就翻第一页"],
-      ["上岸不是运气，是把日子过成了复习表。","— 稳定比爆发更狠"]
+      '把<em>“来不及”</em>换成<em>“现在开始”</em>。',
+      '你今天的努力，是明天<em>挑位置</em>的底气。',
+      '不必一次跑很远，<em>先别停下来</em>。',
+      '考场上没有奇迹，只有<em>熟练</em>。',
+      '看不清终点的时候，就看着<em>脚下这一步</em>。',
+      '有人比你早开始，但没人能替你<em>走完</em>。',
+      '上岸不是运气，是把日子过成了<em>复习表</em>。'
     ];
-    var i=0,box=document.getElementById('quoteBox'),t=document.getElementById('quoteTxt'),w=document.getElementById('quoteWho');
-    if(!box)return;
+    var i=0,box=document.getElementById('quoteBox'),t=document.getElementById('quoteTxt');
+    if(!box||!t)return;
+    var em=document.createElement('style');
+    em.textContent='#quoteTxt em{font-style:normal;color:#f0c463;text-shadow:0 0 24px rgba(217,164,65,.4)}';
+    document.head.appendChild(em);
     setInterval(function(){
       i=(i+1)%qs.length;
       box.style.opacity='0';
       setTimeout(function(){
-        t.textContent=qs[i][0]; w.textContent=qs[i][1];
+        t.innerHTML=qs[i];
         box.style.opacity='1';
-      },450);
-    },6000);
+      },480);
+    },6200);
   })();
   </script>
 
