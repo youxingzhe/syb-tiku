@@ -244,51 +244,47 @@
 
 <main>
 
-  <!-- ===== 视图：首页（金句居左 · 入口居右 · 底部数据） ===== -->
+  <!-- ===== 视图：首页（左：金句 + 开始　右：月历 + 年度进度） ===== -->
   <section class="view" id="view-home">
     <style>
       #quoteTxt em{font-style:normal;color:#f0c463;text-shadow:0 0 26px rgba(217,164,65,.45)}
-      #hmWrap{position:relative;box-sizing:border-box;min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:space-between;gap:5vw;padding:6vh 7vw 30vh}
-      #dataRow{position:absolute;left:0;right:0;bottom:0;padding:0 7vw 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
-      #dateBox{min-width:226px;padding:14px 16px 12px;border-radius:14px;border:1px solid rgba(232,182,76,.3);background:linear-gradient(160deg,rgba(24,30,44,.78),rgba(10,14,22,.62));box-shadow:0 10px 30px rgba(0,0,0,.35)}
-      #yearBox{min-width:190px;text-align:right}
-      #hmSide{flex:none;display:flex;flex-direction:column;align-items:center;gap:26px;padding-left:2vw;opacity:0;animation:hmIn .7s ease .25s forwards}
-      @keyframes hmIn{to{opacity:1;transform:translateY(0)}}
-      #hmSide{transform:translateY(8px)}
-      @media (max-width:860px){
-        #hmWrap{flex-direction:column;align-items:flex-start;justify-content:center;gap:34px;padding:10vh 20px 26vh}
-        #hmSide{align-items:flex-start;padding-left:0}
-        #dataRow{padding:0 20px 24px;gap:12px}
-        #dateBox{padding:10px 13px;min-width:auto}
-        #yearBox{min-width:140px}
-        #dDay{font-size:24px !important}
+      #hmWrap{position:relative;box-sizing:border-box;min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:space-between;gap:4vw;padding:6vh 6vw}
+      #hmLeft{max-width:62%;display:flex;flex-direction:column;align-items:flex-start;gap:40px}
+      #sideCard{flex:none;width:298px;padding:18px 18px 16px;border-radius:16px;border:1px solid rgba(232,182,76,.24);background:linear-gradient(160deg,rgba(22,28,42,.82),rgba(10,14,22,.66));box-shadow:0 16px 44px rgba(0,0,0,.42);backdrop-filter:blur(8px)}
+      .calHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+      .wk{display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px;font-size:10.5px;line-height:1;color:rgba(238,242,248,.33);text-align:center}
+      #calGrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px;margin-top:7px;font-size:11.5px;text-align:center;color:rgba(238,242,248,.72)}
+      .sep{height:1px;margin:14px 0 12px;background:linear-gradient(90deg,rgba(232,182,76,.35),rgba(232,182,76,0))}
+      @media (max-width:900px){
+        #hmWrap{flex-direction:column;align-items:flex-start;justify-content:center;gap:30px;padding:8vh 20px 10vh}
+        #hmLeft{max-width:100%;gap:30px}
+        #sideCard{width:100%;max-width:320px}
       }
     </style>
     <div id="hmWrap">
-      <div id="quoteBox" style="transition:opacity .5s ease;opacity:1;max-width:56vw">
-        <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(26px,2.9vw,40px);line-height:1.72;color:#fff;letter-spacing:2px;text-shadow:0 8px 34px rgba(0,0,0,.8),0 0 60px rgba(0,0,0,.55)">把<em>“来不及”</em>换成<em>“现在开始”</em>。</div>
-      </div>
-      <div id="hmSide">
-        <span style="width:64px;height:1px;background:linear-gradient(90deg,rgba(232,182,76,.9),rgba(232,182,76,0))"></span>
-        <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,rgba(217,164,65,.96),rgba(168,116,30,.96));color:#1d1305;border:1px solid rgba(255,222,160,.55);border-radius:999px;padding:13px 40px;font:600 14px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:6px;text-indent:6px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset;transition:transform .2s ease,box-shadow .2s ease" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">开始</button>
-      </div>
-      <div id="dataRow">
-        <div id="dateBox" style="padding:14px 16px 12px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
-            <span id="calTitle" style="font:600 12.5px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:2px;color:#f0c463">2026 · 12月</span>
-            <span id="calLeft" style="font-size:11px;color:rgba(238,242,248,.45)">还有 15 天</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px;font-size:10.5px;line-height:1;color:rgba(238,242,248,.33);text-align:center">
-            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-          </div>
-          <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:5px;margin-top:7px;font-size:11.5px;text-align:center;color:rgba(238,242,248,.72)"></div>
-          <div id="calNote" style="margin-top:9px;font-size:10.5px;letter-spacing:.4px;color:rgba(238,242,248,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      <div id="hmLeft">
+        <div id="quoteBox" style="transition:opacity .5s ease;opacity:1">
+          <div id="quoteTxt" style="font-family:'Noto Serif SC',Georgia,serif;font-size:clamp(23px,2.35vw,32px);line-height:1.7;color:#fff;letter-spacing:2px;text-shadow:0 8px 34px rgba(0,0,0,.8),0 0 60px rgba(0,0,0,.55)">把<em>“来不及”</em>换成<em>“现在开始”</em>。</div>
         </div>
-        <div id="yearBox">
-          <div style="font-size:12px;letter-spacing:1px;color:rgba(238,242,248,.6)">年度进度 <span id="pPct" style="color:#f0c463;font-weight:600">94%</span></div>
-          <div style="margin-top:9px;height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pBar" style="height:100%;width:94%;border-radius:99px;background:linear-gradient(90deg,rgba(232,182,76,.3),#e8b64c)"></div></div>
-          <div id="pSub" style="margin-top:9px;font-size:11px;letter-spacing:.6px;color:rgba(238,242,248,.45)">还剩 22 天</div>
+        <div style="display:flex;align-items:center;gap:22px">
+          <span style="width:56px;height:1px;background:linear-gradient(90deg,rgba(232,182,76,.9),rgba(232,182,76,0))"></span>
+          <button onclick="location.hash='#start'" style="cursor:pointer;background:linear-gradient(180deg,rgba(217,164,65,.96),rgba(168,116,30,.96));color:#1d1305;border:1px solid rgba(255,222,160,.55);border-radius:999px;padding:13px 40px;font:600 14px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:6px;text-indent:6px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(232,182,76,.18) inset,0 1px 0 rgba(255,240,200,.5) inset;transition:transform .2s ease" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">开始</button>
         </div>
+      </div>
+      <div id="sideCard">
+        <div class="calHead">
+          <span id="calTitle" style="font:600 12.5px/1 'Noto Sans SC','PingFang SC',sans-serif;letter-spacing:2px;color:#f0c463">2026 · 12月</span>
+          <span id="calLeft" style="font-size:11px;color:rgba(238,242,248,.45)">还有 15 天</span>
+        </div>
+        <div class="wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="calGrid"></div>
+        <div id="calNote" style="margin-top:10px;font-size:10.5px;letter-spacing:.4px;color:rgba(238,242,248,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:1px;color:rgba(238,242,248,.6)">
+          <span>年度进度 <span id="pPct" style="color:#f0c463;font-weight:600">94%</span></span>
+          <span id="pSub" style="font-size:10.5px;color:rgba(238,242,248,.45)">还剩 22 天</span>
+        </div>
+        <div style="margin-top:9px;height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pBar" style="height:100%;width:94%;border-radius:99px;background:linear-gradient(90deg,rgba(232,182,76,.3),#e8b64c)"></div></div>
       </div>
     </div>
     <script>
@@ -296,8 +292,6 @@
       var TARGET=[2026,11,25];
       var now=new Date();
       var y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
-      var pad=function(n){return n<10?'0'+n:''+n;};
-      var wkn=['一','二','三','四','五','六','日'];
       var tg=new Date(TARGET[0],TARGET[1],TARGET[2]);
       var leftDays=Math.ceil((tg-new Date(y,m,d))/86400000);
       var title=document.getElementById('calTitle');
@@ -311,44 +305,34 @@
       FEST.forEach(function(f){fmap[f[0]+'-'+f[1]]=f[2];});
       EXAM.forEach(function(e){emap[e[0]+'-'+e[1]]=1;});
       if(grid){
-        var first=new Date(y,m,1);
-        var offset=(first.getDay()+6)%7;
+        var offset=(new Date(y,m,1).getDay()+6)%7;
         var total=new Date(y,m+1,0).getDate();
-        var cells=[];
+        var cells=[],isTarget=(tg.getFullYear()===y&&tg.getMonth()===m);
         for(var i=0;i<offset;i++){cells.push('<span></span>');}
-        var isTarget=(tg.getFullYear()===y&&tg.getMonth()===m);
-        var hasExam=true;
         for(var k=1;k<=total;k++){
           var fm=fmap[(m+1)+'-'+k], ex=emap[(m+1)+'-'+k];
           var col=fm?'#f0c463':'rgba(238,242,248,.72)';
-          
-          var markup='';
-          if(k===d){
-            markup='<span style="display:inline-block;width:18px;height:18px;line-height:18px;margin:0 auto;border-radius:50%;background:linear-gradient(180deg,#e2b45c,#c08c2b);color:#1d1305;font-weight:700">'+k+'</span>';
-          }else if(isTarget&&k===tg.getDate()){
-            markup='<span style="display:inline-block;width:18px;height:18px;line-height:18px;margin:0 auto;border-radius:50%;border:1px solid rgba(232,182,76,.65);color:#f0c463">'+k+'</span>';
-          }else{
-            markup='<span style="display:inline-block;line-height:18px;color:'+col+'">'+k+'</span>';
-          }
-          if(hasExam){
-            markup='<div style="line-height:18px">'+markup+'</div><div style="height:4px;display:flex;align-items:flex-start;justify-content:center">'+(ex?'<i style="width:4px;height:4px;border-radius:50%;background:rgba(232,182,76,.85)"></i>':'')+'</div>';
-          }
-          cells.push(markup);
+          var mk='';
+          if(k===d){mk='<span style="display:inline-block;width:18px;height:18px;line-height:18px;margin:0 auto;border-radius:50%;background:linear-gradient(180deg,#e2b45c,#c08c2b);color:#1d1305;font-weight:700">'+k+'</span>';}
+          else if(isTarget&&k===tg.getDate()){mk='<span style="display:inline-block;width:18px;height:18px;line-height:18px;margin:0 auto;border-radius:50%;border:1px solid rgba(232,182,76,.65);color:#f0c463">'+k+'</span>';}
+          else {mk='<span style="display:inline-block;line-height:18px;color:'+col+'">'+k+'</span>';}
+          mk='<div style="line-height:18px">'+mk+'</div><div style="height:4px;display:flex;align-items:flex-start;justify-content:center">'+(ex?'<i style="width:4px;height:4px;border-radius:50%;background:rgba(232,182,76,.85)"></i>':'')+'</div>';
+          cells.push(mk);
         }
         grid.innerHTML=cells.join('');
       }
       var note=document.getElementById('calNote');
       if(note){
-        var upcoming=[];
+        var up=[];
         for(var oy=0;oy<2;oy++){
           FEST.forEach(function(f){
             var dt=new Date(y+oy,f[0]-1,f[1]);
-            var gap=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(y,m,d))/86400000);
-            if(gap>=0&&gap<=21){upcoming.push([gap,f[0]+'.'+f[1]+' '+f[2]]);}
+            var gap=Math.round((dt-new Date(y,m,d))/86400000);
+            if(gap>=0&&gap<=21){up.push([gap,f[0]+'.'+f[1]+' '+f[2]]);}
           });
         }
-        upcoming.sort(function(a,b){return a[0]-b[0];});
-        note.textContent=upcoming.slice(0,2).map(function(x){return x[1];}).join(' · ')||'';
+        up.sort(function(a,b){return a[0]-b[0];});
+        note.textContent=up.slice(0,2).map(function(x){return x[1];}).join(' · ')||'';
       }
       var start=new Date(y,0,1), end=new Date(y+1,0,1);
       var pct=Math.min(100,Math.max(0,((now-start)/(end-start))*100));
